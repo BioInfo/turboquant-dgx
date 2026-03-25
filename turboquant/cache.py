@@ -18,15 +18,16 @@ Usage:
 from typing import Any, Optional
 
 import torch
+from transformers.cache_utils import Cache, CacheLayerMixin
 
 from turboquant.polarquant import PolarQuant, random_rotation_matrix
 
 
-class TurboQuantLayer:
+class TurboQuantLayer(CacheLayerMixin):
     """A single layer's quantized KV cache.
 
-    Mimics the interface of transformers DynamicLayer but stores keys
-    as quantized uint8 indices + norms.
+    Inherits CacheLayerMixin for full transformers compatibility.
+    Stores keys as quantized uint8 indices + norms via PolarQuant.
     """
 
     is_sliding = False
@@ -40,11 +41,9 @@ class TurboQuantLayer:
         self._key_norms: Optional[torch.Tensor] = None  # float
         self._rotation: Optional[torch.Tensor] = None
 
-        # Value storage (full precision)
-        self.values: Optional[torch.Tensor] = None
-
-        # Compat attributes
+        # Full-precision value storage + compat keys attr
         self.keys = torch.tensor([])
+        self.values = torch.tensor([])
         self.dtype = None
         self.device = None
 
@@ -57,6 +56,8 @@ class TurboQuantLayer:
         self._rotation = random_rotation_matrix(
             head_dim, device=self.device, dtype=self.dtype
         )
+        self.keys = torch.tensor([], dtype=self.dtype, device=self.device)
+        self.values = torch.tensor([], dtype=self.dtype, device=self.device)
         self.is_initialized = True
 
     def update(
@@ -69,13 +70,6 @@ class TurboQuantLayer:
 
         Keys are quantized via PolarQuant. Returns dequantized full key
         sequence for attention computation.
-
-        Args:
-            key_states: (batch, num_heads, seq_len, head_dim)
-            value_states: (batch, num_heads, seq_len, head_dim)
-
-        Returns:
-            (dequantized_keys, values) for attention.
         """
         if not self.is_initialized:
             self.lazy_initialization(key_states)
@@ -98,7 +92,7 @@ class TurboQuantLayer:
             )
 
         # Append values (full precision)
-        if self.values is None:
+        if self.values.numel() == 0:
             self.values = value_states
         else:
             self.values = torch.cat([self.values, value_states], dim=2)
@@ -109,8 +103,6 @@ class TurboQuantLayer:
         full_keys = self.polarquant.dequantize_kv(
             self._key_indices, self._key_norms, self._rotation
         )
-
-        # Keep compat attribute updated
         self.keys = full_keys
 
         return full_keys, self.values
@@ -123,17 +115,47 @@ class TurboQuantLayer:
     def get_max_cache_shape(self) -> int:
         return -1
 
+    def get_mask_sizes(self, cache_position: torch.Tensor) -> tuple[int, int]:
+        kv_offset = 0
+        query_length = cache_position.shape[0]
+        kv_length = self.get_seq_length() + query_length
+        return kv_length, kv_offset
+
     def reorder_cache(self, beam_idx: torch.LongTensor) -> None:
-        """Reorder cache for beam search."""
         if self._key_indices is not None:
             self._key_indices = self._key_indices.index_select(0, beam_idx)
             self._key_norms = self._key_norms.index_select(0, beam_idx)
-        if self.values is not None:
+        if self.values is not None and self.values.numel() > 0:
             self.values = self.values.index_select(0, beam_idx)
+        if self.keys is not None and self.keys.numel() > 0:
+            self.keys = self.keys.index_select(0, beam_idx)
+
+    def reset(self) -> None:
+        self._key_indices = None
+        self._key_norms = None
+        self._tokens_quantized = 0
+        if self.is_initialized:
+            self.keys = torch.tensor([], dtype=self.dtype, device=self.device)
+            self.values = torch.tensor([], dtype=self.dtype, device=self.device)
+
+    def offload(self):
+        if self.is_initialized:
+            self.keys = self.keys.to("cpu", non_blocking=True)
+            self.values = self.values.to("cpu", non_blocking=True)
+            if self._key_indices is not None:
+                self._key_indices = self._key_indices.to("cpu", non_blocking=True)
+                self._key_norms = self._key_norms.to("cpu", non_blocking=True)
+
+    def prefetch(self):
+        if self.is_initialized and self.keys.device != self.device:
+            self.keys = self.keys.to(self.device, non_blocking=True)
+            self.values = self.values.to(self.device, non_blocking=True)
+            if self._key_indices is not None:
+                self._key_indices = self._key_indices.to(self.device, non_blocking=True)
+                self._key_norms = self._key_norms.to(self.device, non_blocking=True)
 
     @property
     def memory_bytes(self) -> dict:
-        """Memory usage breakdown."""
         idx_bytes = (
             self._key_indices.numel() * self._key_indices.element_size()
             if self._key_indices is not None
@@ -146,7 +168,7 @@ class TurboQuantLayer:
         )
         val_bytes = (
             self.values.numel() * self.values.element_size()
-            if self.values is not None
+            if self.values is not None and self.values.numel() > 0
             else 0
         )
         rot_bytes = (
@@ -163,11 +185,11 @@ class TurboQuantLayer:
         }
 
 
-class TurboQuantCache:
+class TurboQuantCache(Cache):
     """KV cache with TurboQuant key quantization.
 
-    Manages per-layer TurboQuantLayer instances. Compatible with HuggingFace
-    model.generate() via the Cache protocol (update, get_seq_length).
+    Inherits from transformers Cache for full API compatibility with
+    model.generate(). Manages per-layer TurboQuantLayer instances.
 
     Args:
         num_bits: Quantization bits for keys (2, 3, or 4).
@@ -181,11 +203,9 @@ class TurboQuantCache:
     ):
         self.num_bits = num_bits
         self.polarquant = PolarQuant(num_bits=num_bits, seed=seed)
-        self.layers: list[TurboQuantLayer] = []
 
-    def _ensure_layer(self, layer_idx: int) -> None:
-        while len(self.layers) <= layer_idx:
-            self.layers.append(TurboQuantLayer(self.polarquant))
+        # Initialize parent Cache with an empty layers list
+        super().__init__(layers=[])
 
     def update(
         self,
@@ -194,18 +214,9 @@ class TurboQuantCache:
         layer_idx: int,
         cache_kwargs: Optional[dict[str, Any]] = None,
     ) -> tuple[torch.Tensor, torch.Tensor]:
-        """Update the cache for a given layer.
-
-        Args:
-            key_states: (batch, num_heads, seq_len, head_dim)
-            value_states: (batch, num_heads, seq_len, head_dim)
-            layer_idx: Transformer layer index.
-            cache_kwargs: Unused.
-
-        Returns:
-            (full_keys, full_values) for attention computation.
-        """
-        self._ensure_layer(layer_idx)
+        """Update the cache for a given layer."""
+        while len(self.layers) <= layer_idx:
+            self.layers.append(TurboQuantLayer(self.polarquant))
         return self.layers[layer_idx].update(key_states, value_states, cache_kwargs)
 
     def get_seq_length(self, layer_idx: int = 0) -> int:
@@ -213,8 +224,13 @@ class TurboQuantCache:
             return 0
         return self.layers[layer_idx].get_seq_length()
 
-    def get_max_cache_shape(self) -> Optional[int]:
-        return None
+    def get_max_cache_shape(self, layer_idx: int = 0) -> int:
+        return -1
+
+    def get_mask_sizes(self, cache_position: torch.Tensor, layer_idx: int) -> tuple[int, int]:
+        if layer_idx >= len(self.layers):
+            return cache_position.shape[0], 0
+        return self.layers[layer_idx].get_mask_sizes(cache_position)
 
     @property
     def seen_tokens(self) -> int:
@@ -225,7 +241,8 @@ class TurboQuantCache:
             layer.reorder_cache(beam_idx)
 
     def reset(self) -> None:
-        """Clear all cached data."""
+        for layer in self.layers:
+            layer.reset()
         self.layers.clear()
 
     def memory_usage(self) -> dict:
@@ -245,7 +262,6 @@ class TurboQuantCache:
             total_tokens += layer._tokens_quantized
 
         total_quant = total_indices + total_norms
-        # Estimate what FP16 keys would have cost (same shape as indices but 2 bytes each)
         fp16_equivalent = total_indices * 2  # uint8 -> fp16 is 2x
 
         return {
@@ -264,13 +280,3 @@ class TurboQuantCache:
                 ),
             },
         }
-
-    def __getitem__(self, layer_idx: int) -> TurboQuantLayer:
-        self._ensure_layer(layer_idx)
-        return self.layers[layer_idx]
-
-    def __len__(self) -> int:
-        return len(self.layers)
-
-    def __iter__(self):
-        return iter(self.layers)

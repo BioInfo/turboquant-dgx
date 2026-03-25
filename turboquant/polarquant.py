@@ -36,8 +36,10 @@ def random_rotation_matrix(
     Returns:
         Orthogonal matrix of shape (dimension, dimension).
     """
+    # QR decomposition requires float32 on CUDA; cast back afterward
+    compute_dtype = torch.float32
     rand_matrix = torch.randn(
-        dimension, dimension, device=device, dtype=dtype, generator=generator
+        dimension, dimension, device=device, dtype=compute_dtype, generator=generator
     )
     q, r = torch.linalg.qr(rand_matrix)
     # Ensure proper rotation (det = +1) by fixing sign ambiguity
@@ -47,7 +49,7 @@ def random_rotation_matrix(
     # Handle any zero diagonal elements
     sign[sign == 0] = 1.0
     q = q * sign.unsqueeze(0)
-    return q
+    return q.to(dtype=dtype)
 
 
 class PolarQuant:
