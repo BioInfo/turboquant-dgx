@@ -149,6 +149,12 @@ def turboquant_attention_scores(
     _, _, seq_k, _ = k_indices.shape
     num_centroids = codebook.shape[0]
 
+    if head_dim < 16:
+        raise ValueError(
+            f"head_dim must be >= 16 for Triton kernel (got {head_dim}). "
+            f"Triton's tl.dot() requires minimum K dimension of 16."
+        )
+
     # Reshape to [batch*heads, seq, dim]
     q_flat = q_rotated.reshape(batch * heads, seq_q, head_dim).contiguous()
     k_idx_flat = k_indices.reshape(batch * heads, seq_k, head_dim).contiguous()
