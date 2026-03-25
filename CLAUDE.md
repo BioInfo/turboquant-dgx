@@ -53,6 +53,26 @@ benchmarks/           Speed, quality, memory comparison scripts
 | Triton kernel vs PyTorch ref | >0.99 cosine sim |
 | QJL correction at 2-bit | 9% error reduction |
 
+## Writing & Content
+
+When drafting blog posts, emails, messages, or any written content for this project:
+- Use the owner's voice from `/continuum` (continuum memory system)
+- Invoke the `continuum` skill to retrieve voice profile before writing
+- No em dashes or en dashes; use commas, periods, semicolons
+- Direct, evidence-first, no fluff
+- Lead with numbers and results, not narrative
+
+Blog target: Run Data Run (Substack). See `docs/design/BLOG_OUTLINE.md`.
+
+## Docs
+
+| Document | Location |
+|----------|----------|
+| Blog outline | `docs/design/BLOG_OUTLINE.md` |
+| Roadmap (Phases 4-6+) | `docs/design/ROADMAP.md` |
+| Audit reports | `docs/audits/` |
+| Benchmark results | `results/` |
+
 ## GPU Notes
 
 - `TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas` required for Triton on GB10 sm_121
