@@ -35,7 +35,7 @@ _model = None
 _tokenizer = None
 _cache = None
 _config = {
-    "model_id": os.environ.get("TURBOQUANT_MODEL", "Qwen/Qwen3.5-122B-A10B-GPTQ-Int4"),
+    "model_id": os.environ.get("TURBOQUANT_MODEL", "Qwen/Qwen3-32B"),
     "num_bits": int(os.environ.get("TURBOQUANT_BITS", "4")),
     "quantization": os.environ.get("TURBOQUANT_WEIGHT_QUANT", "none"),
     "device": "cuda" if torch.cuda.is_available() else "cpu",

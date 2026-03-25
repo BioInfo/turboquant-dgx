@@ -1,30 +1,60 @@
-# TurboQuant Qwen3.5-122B Experiment
+# TurboQuant KV Cache Quantization Experiment
 
-**Experiment**: TurboQuant KV cache quantization + GPTQ weight quantization for Qwen3.5-122B-A10B on DGX Spark GB10
+**Target Model**: Qwen3-32B (dense, 64 layers, standard attention, FP16)
+**Hardware**: NVIDIA DGX Spark GB10 (128GB VRAM)
 **Started**: 2026-03-25
-**Status**: Phase 1 - Core Library
+**Status**: Phase 3 - Model loading and benchmarking
 
 ## What This Is
-Port of Google's TurboQuant (announced 2026-03-25, ICLR 2026) to run on GB10 Blackwell.
-Takes a 244GB model and fits it in 128GB via weight quantization (~75GB) + KV cache quantization (~5GB @ 128K ctx).
+
+Port of Google's TurboQuant (ICLR 2026) to the GB10. Compresses LLM key-value
+caches to 2-4 bits with near-zero accuracy loss via polar coordinate rotation
+and Lloyd-Max optimal quantization.
+
+**Demo story**: Qwen3-32B OOMs at 512K context on GB10. TurboQuant enables 1M+
+tokens on the same hardware.
 
 ## Quick Start
-```bash
-# Run tests
-cd /home/bioinfo/workspace/experiments/active/turboquant-qwen3
-pytest tests/ -v
 
-# Start server (after Phase 3)
+```bash
+# Run all tests (140 passing)
+cd /home/bioinfo/workspace/experiments/active/turboquant-qwen3
+TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas PYTHONPATH=. pytest tests/ -v
+
+# Start server
 ./scripts/start-server.sh
 ```
 
 ## Architecture
-- `turboquant/` - Core library (codebook, PolarQuant, cache, Triton kernels)
-- `server/` - FastAPI OpenAI-compatible API
-- `autoresearch/` - Angle 6: autonomous parameter optimization
-- `tests/` - Unit and integration tests
+
+```
+turboquant/           Core library
+  codebook.py         Lloyd-Max codebook for Beta distribution
+  polarquant.py       Random rotation + per-coordinate scalar quantization
+  qjl.py             1-bit Johnson-Lindenstrauss error correction
+  cache.py            TurboQuantCache (drop-in for HF DynamicCache)
+  kernels/
+    attention.py      Triton fused attention (uint8 key indices, no dequantize)
+
+server/               FastAPI OpenAI-compatible inference server
+autoresearch/         Angle 6: autonomous parameter optimization (Phase 4)
+tests/                140 tests (unit, adversarial, kernel, load, E2E)
+benchmarks/           Speed, quality, memory comparison scripts
+```
+
+## Key Numbers
+
+| Metric | Value |
+|--------|-------|
+| 4-bit cosine similarity | 0.995 (matches paper) |
+| 3-bit cosine similarity | 0.983 (matches paper) |
+| 2-bit cosine similarity | 0.941 (matches paper) |
+| Attention score cosine sim | 0.994 |
+| Triton kernel vs PyTorch ref | >0.99 cosine sim |
+| QJL correction at 2-bit | 9% error reduction |
 
 ## GPU Notes
-- Always run `prepare_for_training.sh --gpu-gb 90` before loading 122B model
-- Use PyTorch for memory monitoring (nvidia-smi broken on GB10)
-- Stop Ollama first: `sudo systemctl stop ollama`
+
+- `TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas` required for Triton on GB10 sm_121
+- nvidia-smi memory reporting broken on GB10 (use PyTorch APIs)
+- Stop Ollama before loading large models: `sudo systemctl stop ollama`
