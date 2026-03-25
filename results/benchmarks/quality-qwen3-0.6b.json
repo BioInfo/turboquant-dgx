@@ -1,0 +1,44 @@
+{
+  "model": "Qwen/Qwen3-0.6B",
+  "num_bits": 4,
+  "num_prompts": 5,
+  "avg_token_overlap": 0.3285,
+  "exact_matches": 0,
+  "results": [
+    {
+      "prompt": "Explain quantum computing in simple terms:",
+      "baseline_len": 181,
+      "turboquant_len": 204,
+      "token_overlap": 0.3077,
+      "exact_match": false
+    },
+    {
+      "prompt": "Write a Python function to sort a list:",
+      "baseline_len": 158,
+      "turboquant_len": 186,
+      "token_overlap": 0.3125,
+      "exact_match": false
+    },
+    {
+      "prompt": "What are the main causes of climate change?",
+      "baseline_len": 186,
+      "turboquant_len": 155,
+      "token_overlap": 0.303,
+      "exact_match": false
+    },
+    {
+      "prompt": "Describe the process of photosynthesis:",
+      "baseline_len": 162,
+      "turboquant_len": 163,
+      "token_overlap": 0.4091,
+      "exact_match": false
+    },
+    {
+      "prompt": "What is the difference between AI and machine lear",
+      "baseline_len": 211,
+      "turboquant_len": 226,
+      "token_overlap": 0.3103,
+      "exact_match": false
+    }
+  ]
+}
