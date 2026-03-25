@@ -100,10 +100,14 @@ class TurboQuantLayer(CacheLayerMixin):
         self._tokens_quantized += key_states.shape[2]
 
         # Dequantize full key sequence for attention
+        # Note: This is the Phase 1 path. In Phase 2, the Triton kernel
+        # computes attention directly from indices without dequantizing.
         full_keys = self.polarquant.dequantize_kv(
             self._key_indices, self._key_norms, self._rotation
         )
-        self.keys = full_keys
+        # Do NOT persist full_keys in self.keys - that would negate compression.
+        # The returned tensor is ephemeral; after attention uses it, it can be GC'd.
+        # self.keys stays empty to save memory.
 
         return full_keys, self.values
 
