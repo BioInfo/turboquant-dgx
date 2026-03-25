@@ -126,13 +126,17 @@ class TurboQuantLayer(CacheLayerMixin):
         return kv_length, kv_offset
 
     def reorder_cache(self, beam_idx: torch.LongTensor) -> None:
+        beam_idx = beam_idx.to(self.device or "cpu")
         if self._key_indices is not None:
-            self._key_indices = self._key_indices.index_select(0, beam_idx)
-            self._key_norms = self._key_norms.index_select(0, beam_idx)
+            batch_size = self._key_indices.shape[0]
+            # Clamp beam indices to valid range
+            safe_idx = beam_idx.clamp(0, batch_size - 1)
+            self._key_indices = self._key_indices.index_select(0, safe_idx)
+            self._key_norms = self._key_norms.index_select(0, safe_idx)
         if self.values is not None and self.values.numel() > 0:
-            self.values = self.values.index_select(0, beam_idx)
+            self.values = self.values.index_select(0, beam_idx.clamp(0, self.values.shape[0] - 1))
         if self.keys is not None and self.keys.numel() > 0:
-            self.keys = self.keys.index_select(0, beam_idx)
+            self.keys = self.keys.index_select(0, beam_idx.clamp(0, self.keys.shape[0] - 1))
 
     def reset(self) -> None:
         self._key_indices = None

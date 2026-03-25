@@ -107,19 +107,23 @@ class PolarQuant:
         """
         dim = x.shape[-1]
         original_shape = x.shape
+        input_dtype = x.dtype
         # Flatten to (N, dim)
-        x_flat = x.reshape(-1, dim)
+        x_flat = x.reshape(-1, dim).float()  # compute in float32
 
         # Separate norm from direction
         norms = torch.norm(x_flat, dim=-1, keepdim=True)  # (N, 1)
-        # Avoid division by zero
-        safe_norms = torch.clamp(norms, min=1e-8)
-        x_unit = x_flat / safe_norms  # (N, dim), unit vectors
+        # Clamp norms to avoid inf/nan propagation
+        norms = torch.clamp(norms, min=1e-8, max=1e6)
+        x_unit = x_flat / norms  # (N, dim), unit vectors
+
+        # Ensure rotation is float32 for matmul
+        rot = rotation.float()
 
         # Rotate: each coordinate of x_unit @ R.T will follow Beta distribution
         # The Beta distribution is on [0, 1], but unit sphere coordinates are on [-1/sqrt(d), 1/sqrt(d)]
         # After rotation, we need to map to [0, 1] for codebook lookup
-        x_rotated = x_unit @ rotation.T  # (N, dim)
+        x_rotated = x_unit @ rot.T  # (N, dim)
 
         # Map from [-1, 1] range to [0, 1] for Beta distribution codebook
         # For high-d unit vectors, coordinates concentrate around 0 with std ~ 1/sqrt(d)
@@ -138,9 +142,9 @@ class PolarQuant:
         distances = (x_scaled.unsqueeze(-1) - codebook.unsqueeze(0).unsqueeze(0)).abs()
         indices = distances.argmin(dim=-1).to(torch.uint8)  # (N, dim)
 
-        # Reshape back
+        # Reshape back and restore original dtype for norms
         indices = indices.reshape(original_shape)
-        norms = norms.reshape(*original_shape[:-1], 1)
+        norms = norms.to(input_dtype).reshape(*original_shape[:-1], 1)
 
         return indices, norms
 
@@ -162,14 +166,15 @@ class PolarQuant:
         """
         dim = indices.shape[-1]
         original_shape = indices.shape
+        output_dtype = norms.dtype
 
-        # Flatten
+        # Flatten, compute in float32
         indices_flat = indices.reshape(-1, dim).long()
-        norms_flat = norms.reshape(-1, 1)
+        norms_flat = norms.float().reshape(-1, 1)
 
-        # Get codebook
+        # Get codebook in float32
         codebook = get_codebook(
-            self.num_bits, dim, device=indices.device, dtype=norms.dtype
+            self.num_bits, dim, device=indices.device, dtype=torch.float32
         )
 
         # Lookup centroids
@@ -179,7 +184,8 @@ class PolarQuant:
         x_rotated = x_scaled * 2.0 - 1.0
 
         # Inverse rotate: R is orthogonal, so R^-1 = R^T
-        x_unit = x_rotated @ rotation  # (N, dim), since R.T.T = R
+        rot = rotation.float()
+        x_unit = x_rotated @ rot  # (N, dim), since R.T.T = R
 
         # Re-normalize to unit length (rotation preserves norm but quantization doesn't)
         x_unit_norm = torch.norm(x_unit, dim=-1, keepdim=True).clamp(min=1e-8)
@@ -188,7 +194,7 @@ class PolarQuant:
         # Apply original norms
         x_recon = x_unit * norms_flat
 
-        return x_recon.reshape(original_shape)
+        return x_recon.to(output_dtype).reshape(original_shape)
 
     def quantize_kv(
         self,
