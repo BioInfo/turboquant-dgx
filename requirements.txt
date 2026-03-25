@@ -1,0 +1,30 @@
+# TurboQuant KV Cache Quantization for Qwen3.5-122B
+# Use with: pip install -r requirements.txt
+
+# Core ML
+torch>=2.9.0
+triton>=3.5.0
+transformers>=4.48.0
+scipy>=1.10.0
+numpy>=1.24.0
+
+# Inference server
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+pydantic>=2.0.0
+sse-starlette>=1.6.0
+
+# Weight quantization (install the one you need)
+auto-gptq>=0.7.0
+# autoawq>=0.2.0
+# bitsandbytes>=0.41.0
+
+# HuggingFace
+huggingface-hub>=0.20.0
+accelerate>=0.25.0
+
+# Testing
+pytest>=7.0.0
+
+# Client testing
+openai>=1.0.0
