@@ -62,7 +62,12 @@ When drafting blog posts, emails, messages, or any written content for this proj
 - Direct, evidence-first, no fluff
 - Lead with numbers and results, not narrative
 
-Blog target: Run Data Run (Substack). See `docs/design/BLOG_OUTLINE.md`.
+Two blog targets:
+1. **AIXplore** (Obsidian): Technical deep-dive. Algorithm, Triton kernels, benchmarks, code.
+2. **Run Data Run** (Substack): Narrative for science/tech leaders. What Google releasing TurboQuant means, why KV cache compression changes inference economics, the autonomous optimization story arc.
+
+See `docs/design/BLOG_OUTLINE.md` for the technical outline.
+Substack outline needs: story arc, accessible framing, "what this means" angle.
 
 ## Docs
 
