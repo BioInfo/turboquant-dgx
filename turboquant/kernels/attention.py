@@ -149,12 +149,17 @@ def turboquant_attention_scores(
 
     grid = (BH, triton.cdiv(seq_q, BLOCK_SQ), triton.cdiv(seq_k, BLOCK_SK))
 
+    # Pre-compute strides for contiguous tensors
+    sq_hd = seq_q * head_dim
+    sk_hd = seq_k * head_dim
+    sq_sk = seq_q * seq_k
+
     _turboquant_qk_kernel[grid](
         q_flat, k_idx_flat, k_norm_flat, cb, out,
-        q_flat.stride(0), q_flat.stride(1), q_flat.stride(2),
-        k_idx_flat.stride(0), k_idx_flat.stride(1), k_idx_flat.stride(2),
-        k_norm_flat.stride(0), k_norm_flat.stride(1),
-        out.stride(0), out.stride(1), out.stride(2),
+        sq_hd, head_dim, 1,
+        sk_hd, head_dim, 1,
+        seq_k, 1,
+        sq_sk, seq_k, 1,
         seq_q=seq_q, seq_k=seq_k, head_dim=head_dim, num_centroids=NC,
         BLOCK_SQ=BLOCK_SQ, BLOCK_SK=BLOCK_SK, BLOCK_D=BLOCK_D,
     )
