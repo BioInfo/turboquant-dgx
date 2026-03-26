@@ -145,8 +145,8 @@ class TestMemoryLeaks:
         # Memory should be proportional to sequence length
         usage = cache.memory_usage()
         assert usage["key_indices_bytes"] > 0
-        # 32 tokens * 4 heads * 128 dims * 1 byte = 16384 bytes
-        expected_idx_bytes = 32 * 4 * 128 * 1
+        # 32 tokens * 4 heads * (128/2) dims * 1 byte = 8192 bytes (4-bit packed)
+        expected_idx_bytes = 32 * 4 * (128 // 2) * 1
         assert usage["key_indices_bytes"] == expected_idx_bytes
 
     def test_rotation_matrix_not_duplicated_per_update(self):

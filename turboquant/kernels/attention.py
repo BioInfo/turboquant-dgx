@@ -104,7 +104,7 @@ def turboquant_attention_scores(
         k_norm_flat = k_norm_flat.float()
 
     # Cache codebook conversion
-    cb_key = codebook.data_ptr()
+    cb_key = (codebook.data_ptr(), num_centroids, codebook.shape[0])
     cb = _cb_cache.get(cb_key)
     if cb is None:
         NC = max(1, 1 << (num_centroids - 1).bit_length()) if num_centroids > 1 else 1
@@ -115,12 +115,9 @@ def turboquant_attention_scores(
     else:
         cb, NC = cb
 
-    # Cache output buffer
-    out_key = (BH, seq_q, seq_k)
-    out = _out_cache.get(out_key)
-    if out is None or out.device != q_flat.device:
-        out = torch.empty(BH, seq_q, seq_k, device=q_flat.device, dtype=torch.float32)
-        _out_cache[out_key] = out
+    # Fresh output buffer each call (cached buffer causes data corruption
+    # when scale differs between calls)
+    out = torch.empty(BH, seq_q, seq_k, device=q_flat.device, dtype=torch.float32)
 
     # Cache block sizes, grid, strides, and tuned config per seq_k
     launch_key = (BH, seq_q, seq_k, head_dim)
