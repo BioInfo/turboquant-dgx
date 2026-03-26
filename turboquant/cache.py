@@ -32,8 +32,9 @@ class TurboQuantLayer(CacheLayerMixin):
 
     is_sliding = False
 
-    def __init__(self, polarquant: PolarQuant):
+    def __init__(self, polarquant: PolarQuant, quantize_values: bool = False):
         self.polarquant = polarquant
+        self.quantize_values = quantize_values
         self.is_initialized = False
 
         # Quantized key storage
@@ -41,7 +42,12 @@ class TurboQuantLayer(CacheLayerMixin):
         self._key_norms: Optional[torch.Tensor] = None  # float
         self._rotation: Optional[torch.Tensor] = None
 
-        # Full-precision value storage + compat keys attr
+        # Value storage (quantized or full-precision)
+        self._val_indices: Optional[torch.Tensor] = None  # uint8 (if quantize_values)
+        self._val_norms: Optional[torch.Tensor] = None
+        self._val_rotation: Optional[torch.Tensor] = None
+
+        # Compat attrs
         self.keys = torch.tensor([])
         self.values = torch.tensor([])
         self.dtype = None
@@ -56,6 +62,10 @@ class TurboQuantLayer(CacheLayerMixin):
         self._rotation = random_rotation_matrix(
             head_dim, device=self.device, dtype=self.dtype
         )
+        if self.quantize_values:
+            self._val_rotation = random_rotation_matrix(
+                head_dim, device=self.device, dtype=self.dtype
+            )
         self.keys = torch.tensor([], dtype=self.dtype, device=self.device)
         self.values = torch.tensor([], dtype=self.dtype, device=self.device)
         self.is_initialized = True
@@ -91,25 +101,43 @@ class TurboQuantLayer(CacheLayerMixin):
                 [self._key_norms, new_norms], dim=2
             )
 
-        # Append values (full precision)
-        if self.values.numel() == 0:
-            self.values = value_states
+        # Values: quantize or store full precision
+        if self.quantize_values:
+            new_v_indices, new_v_norms = self.polarquant.quantize_kv(
+                value_states, self._val_rotation
+            )
+            if self._val_indices is None:
+                self._val_indices = new_v_indices
+                self._val_norms = new_v_norms
+            else:
+                self._val_indices = torch.cat(
+                    [self._val_indices, new_v_indices], dim=2
+                )
+                self._val_norms = torch.cat(
+                    [self._val_norms, new_v_norms], dim=2
+                )
         else:
-            self.values = torch.cat([self.values, value_states], dim=2)
+            if self.values.numel() == 0:
+                self.values = value_states
+            else:
+                self.values = torch.cat([self.values, value_states], dim=2)
 
         self._tokens_quantized += key_states.shape[2]
 
-        # Dequantize full key sequence for attention
-        # Note: This is the Phase 1 path. In Phase 2, the Triton kernel
-        # computes attention directly from indices without dequantizing.
+        # Dequantize keys for attention (Phase 1 path; Phase 2 uses Triton)
         full_keys = self.polarquant.dequantize_kv(
             self._key_indices, self._key_norms, self._rotation
         )
-        # Do NOT persist full_keys in self.keys - that would negate compression.
-        # The returned tensor is ephemeral; after attention uses it, it can be GC'd.
-        # self.keys stays empty to save memory.
 
-        return full_keys, self.values
+        # Dequantize values if quantized
+        if self.quantize_values:
+            full_values = self.polarquant.dequantize_kv(
+                self._val_indices, self._val_norms, self._val_rotation
+            )
+        else:
+            full_values = self.values
+
+        return full_keys, full_values
 
     def get_seq_length(self) -> int:
         if self._key_indices is None:
@@ -141,6 +169,8 @@ class TurboQuantLayer(CacheLayerMixin):
     def reset(self) -> None:
         self._key_indices = None
         self._key_norms = None
+        self._val_indices = None
+        self._val_norms = None
         self._tokens_quantized = 0
         if self.is_initialized:
             self.keys = torch.tensor([], dtype=self.dtype, device=self.device)
@@ -174,16 +204,24 @@ class TurboQuantLayer(CacheLayerMixin):
             if self._key_norms is not None
             else 0
         )
-        val_bytes = (
-            self.values.numel() * self.values.element_size()
-            if self.values is not None and self.values.numel() > 0
-            else 0
-        )
+        # Values: either quantized (indices + norms) or full precision
+        if self.quantize_values and self._val_indices is not None:
+            val_idx_bytes = self._val_indices.numel() * self._val_indices.element_size()
+            val_norm_bytes = self._val_norms.numel() * self._val_norms.element_size()
+            val_bytes = val_idx_bytes + val_norm_bytes
+        else:
+            val_bytes = (
+                self.values.numel() * self.values.element_size()
+                if self.values is not None and self.values.numel() > 0
+                else 0
+            )
         rot_bytes = (
             self._rotation.numel() * self._rotation.element_size()
             if self._rotation is not None
             else 0
         )
+        if self._val_rotation is not None:
+            rot_bytes += self._val_rotation.numel() * self._val_rotation.element_size()
         return {
             "key_indices": idx_bytes,
             "key_norms": norm_bytes,
@@ -208,8 +246,10 @@ class TurboQuantCache(Cache):
         self,
         num_bits: int = 4,
         seed: Optional[int] = None,
+        quantize_values: bool = False,
     ):
         self.num_bits = num_bits
+        self.quantize_values = quantize_values
         self.polarquant = PolarQuant(num_bits=num_bits, seed=seed)
 
         # Initialize parent Cache with an empty layers list
@@ -224,7 +264,7 @@ class TurboQuantCache(Cache):
     ) -> tuple[torch.Tensor, torch.Tensor]:
         """Update the cache for a given layer."""
         while len(self.layers) <= layer_idx:
-            self.layers.append(TurboQuantLayer(self.polarquant))
+            self.layers.append(TurboQuantLayer(self.polarquant, quantize_values=self.quantize_values))
         return self.layers[layer_idx].update(key_states, value_states, cache_kwargs)
 
     def get_seq_length(self, layer_idx: int = 0) -> int:
