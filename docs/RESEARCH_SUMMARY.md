@@ -348,3 +348,53 @@ Ready for production deployment on GB10 with noted limitations.
 **Document prepared by:** Claude Code (Autonomous Agent)
 **Date:** March 26, 2026
 **Status:** Final - Ready for review and publication
+
+---
+
+## CRITICAL FINDING: Quality Degradation (March 26, late)
+
+The most important finding came last. While the algorithm produces 0.995 cosine
+similarity on individual KV vectors, end-to-end text generation quality degrades
+significantly on Qwen3-0.6B:
+
+### Test: "What is the capital of France?"
+
+| Mode | Output |
+|------|--------|
+| FP16 (baseline) | "France. The capital of France is Paris." |
+| TQ4 keys only | "The capital of France is...?? The answer is France." |
+| TQ4 keys + values | "The capital city of France, in the French Republic, in the French Republic..." |
+
+### Root Cause Analysis
+
+1. **Value quantization is the primary problem.** Keys-only quantization produces
+   slightly degraded but recognizable output. Adding value quantization causes
+   repetitive degeneration.
+
+2. **The paper targets keys, not values.** TurboQuant's mathematical framework
+   (PolarQuant + QJL) optimizes inner product preservation for attention SCORES.
+   Values pass through softmax weighting, which has different error sensitivity.
+
+3. **Small models may be more sensitive.** Qwen3-0.6B has only 28 layers and 8 KV
+   heads. Quantization error may be more damaging than on 70B+ models with 80 layers
+   where errors average out across more heads.
+
+4. **The dequantize-requantize path adds error.** Our HF transformers integration
+   dequantizes keys to fp16 for every attention call. The paper's CUDA kernel path
+   never dequantizes, operating directly on quantized indices. This roundtrip may
+   compound error.
+
+### Implications
+
+- Keys-only quantization gives ~2x compression (not 3.88x) but preserves most quality
+- Full K+V quantization gives 3.88x but degrades generation
+- The paper's "zero accuracy loss" claim may require their custom kernel path
+- Larger models need testing to confirm whether they're more robust
+- This is the honest story for the blog: the math works, the engineering has gaps
+
+### What This Means for the Blog
+
+The compelling angle is NOT "we matched the paper's numbers." It's:
+"We built TurboQuant from scratch, rigorously tested it, and discovered that
+the gap between algorithm accuracy metrics and real generation quality is the
+hardest part of KV cache quantization. Here's what we learned."
