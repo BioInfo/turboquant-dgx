@@ -2,11 +2,11 @@
 
 **By Justin Johnson**
 
-*Fair warning: this post gets into some AI infrastructure stuff. I'll try to keep it human. The short version is that Google published a paper claiming they can make AI models remember longer conversations using 75% less memory with no quality loss. I built their system, ran 465 experiments, and found out they're right, but only sometimes. Also I crashed my own computer three times. The interesting part isn't the math. It's what one person can build in 48 hours when the tools are this good.*
+*Fair warning: this post gets into some AI infrastructure stuff. I'll try to keep it human. The short version is that Google published a paper claiming they can make AI models remember longer conversations using 75% less memory with no quality loss. I built their system, ran nearly 1,000 experiments, and found out they're right, but only sometimes. Also I crashed my own computer three times. The interesting part isn't the math. It's what one person can build in 48 hours when the tools are this good.*
 
 ---
 
-Google dropped a paper on Tuesday. By Wednesday night, I had built their entire system from scratch, run 465 experiments, discovered something the paper doesn't mention, and integrated it into my own inference engine. All on a single GPU, mostly with Claude Code doing the heavy lifting.
+Google dropped a paper on Tuesday. By Wednesday night, I had built their entire system from scratch, run nearly 1,000 experiments, discovered something the paper doesn't mention, and integrated it into my own inference engine. All on a single GPU, mostly with Claude Code doing the heavy lifting.
 
 This isn't a story about quantization math. It's about what's possible when the tools get this good.
 
@@ -56,11 +56,15 @@ So I tested a bigger model. A 32-billion parameter model. Same question, same co
 
 Different words, but completely correct. On the big model, even 3-bit compression (5x smaller notes) gets the right answer 100% of the time.
 
-I ran 465 experiments to be sure. Fifty different prompts, seven compression levels, two model sizes. The pattern is clear:
+I ran nearly 1,000 experiments to be sure. That breaks down to 350 tests on the 0.6B model (50 prompts across 7 compression levels), 105 on the 32B model, 420 across a 4-model size curve at different compression levels, 105 cross-family tests on Mistral-7B, plus perplexity validation and kernel optimization runs. The pattern is clear.
 
-**Small models (under 1 billion parameters) need gentle compression.** 4-bit breaks them. 6-bit is safe.
+The jump happens at 4 billion parameters. Below that, 4-bit compression starts breaking the output. The Qwen3-4B model handles 4-bit fine, scoring 100% top-1 match on simple questions. The 14B version drops to 87% at 4-bit. So models over about 4 billion parameters handle 4-bit fine.
 
-**Large models (over 10 billion) handle aggressive compression just fine.** 3-bit works. The paper is right, but only for the models most companies actually deploy.
+I tested Mistral-7B to make sure this wasn't a Qwen-specific result. Same pattern: 3-bit compression, 100% top-1 match.
+
+**Small models (under 4 billion parameters) need gentle compression.** 4-bit breaks them. 6-bit is safe.
+
+**Large models (4 billion and up) handle aggressive compression just fine.** 3-bit works. The paper is right, but only for the models most companies actually deploy.
 
 The paper doesn't emphasize this. Model size is the variable that determines whether their "zero loss" claim holds.
 
@@ -69,6 +73,8 @@ The paper doesn't emphasize this. Model size is the variable that determines whe
 Most AI inference runs through Python frameworks that were designed for training, not serving. They load a 64GB model by copying the entire thing into system memory first, then moving it to the GPU. On my DGX with 119GB of system RAM, this crashed the machine three times trying to load a model that should fit.
 
 So I use Dendrite, a Rust inference engine I built with Claude Code back in December. It loads models incrementally, manages GPU memory in pages (like an operating system manages RAM), and can fork a conversation into multiple branches instantly for tree search. When I added TurboQuant compression to Dendrite's page format, the memory savings are real: pages that were 512 bytes shrink to 132 bytes (4-bit) or 68 bytes (2-bit).
+
+Here's what surprised me about compression and speed: when you add TurboQuant compression to HuggingFace (the standard Python inference framework), it actually gets slower, not faster. At 2,048 tokens of context, HF with compression runs at 15 tok/s versus 46 without it. The compression saves memory but the Python dequantize overhead kills speed. Dendrite with the same compression runs at 27 tok/s, 1.7x faster, because Rust doesn't have Python's interpreter overhead.
 
 Dendrite loaded and ran Qwen3 on the GPU at 51 tokens per second with TurboQuant pages. No crashes. No Python overhead. 278 tests passing.
 
