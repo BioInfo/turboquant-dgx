@@ -46,3 +46,6 @@ iteration	optimization	seq_256_ms	seq_1024_ms	seq_4096_ms	status	notes
 44	fp16 Q from host	0.019	0.021	0.027	REVERT	half() conversion cost > bandwidth savings
 45	BLOCK_D=64+stages=2	0.015	0.018	0.040	REVERT	2 loop iterations worse than single
 46	remove check+view out	0.015	0.016	0.026	KEEP	minor cleanup
+47	preload k_norms	0.015	0.015	0.028	REVERT	within noise
+48	evict_first store	0.015	0.015	0.026	KEEP	free cache lines after store
+49	adaptive SK=32/w=1	0.015	0.016	0.025	KEEP	SK=32 w=1 for seq_k 2048-8192
