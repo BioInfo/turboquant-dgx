@@ -116,7 +116,7 @@ def turboquant_attention_scores(
     out = torch.empty(batch * heads, seq_q, seq_k, device=q_flat.device, dtype=torch.float32)
 
     BLOCK_SQ = min(32, seq_q)
-    BLOCK_SK = min(32, seq_k)
+    BLOCK_SK = min(64, seq_k)
     BLOCK_D = min(128, head_dim)
     BLOCK_SQ = max(1, 1 << (BLOCK_SQ - 1).bit_length()) if BLOCK_SQ > 1 else 1
     BLOCK_SK = max(1, 1 << (BLOCK_SK - 1).bit_length()) if BLOCK_SK > 1 else 1

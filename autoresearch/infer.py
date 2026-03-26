@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 # CONFIG - The agent modifies ONLY this section
 # ============================================================
 CONFIG = {
-    "num_bits": 4,              # 2, 3, or 4
+    "num_bits": 3,              # 2, 3, or 4
     "quantize_values": True,    # True = quantize both K and V
     "codebook_iterations": 300, # Lloyd-Max iterations
     "use_qjl": False,          # QJL error correction

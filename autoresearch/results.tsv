@@ -1,1 +1,2 @@
 experiment_id	num_bits	quantize_values	codebook_iters	use_qjl	qjl_dim	cosine_sim	compression_ratio	throughput	peak_vram	status	notes
+1	4	True	300	False	64	0.995	1.906	4.0	2302	keep	baseline 4-bit

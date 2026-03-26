@@ -1,2 +1,3 @@
 iteration	optimization	seq_256_ms	seq_1024_ms	seq_4096_ms	status	notes
 0	baseline	0.019	0.047	0.234	OK	original kernel
+1	BLOCK_D=128	0.020	0.028	0.097	KEEP	eliminates inner d loop, 57% faster at 4096
