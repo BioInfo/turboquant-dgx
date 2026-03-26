@@ -1,0 +1,187 @@
+{
+  "hf_fp16": {
+    "avg_tok_per_sec": 69.22,
+    "avg_time_ms": 342.1,
+    "avg_peak_vram_mb": 1516.9,
+    "per_prompt": [
+      {
+        "prompt": "The capital of France is",
+        "tokens": 20,
+        "time_ms": 1011.2,
+        "tok_per_sec": 19.8,
+        "peak_vram_mb": 1517.0
+      },
+      {
+        "prompt": "Explain gravity in one sentenc",
+        "tokens": 20,
+        "time_ms": 265.2,
+        "tok_per_sec": 75.4,
+        "peak_vram_mb": 1517.0
+      },
+      {
+        "prompt": "def fibonacci(n):\n    ",
+        "tokens": 20,
+        "time_ms": 264.5,
+        "tok_per_sec": 75.6,
+        "peak_vram_mb": 1517.0
+      },
+      {
+        "prompt": "The largest planet in our sola",
+        "tokens": 20,
+        "time_ms": 272.6,
+        "tok_per_sec": 73.4,
+        "peak_vram_mb": 1517.0
+      },
+      {
+        "prompt": "Once upon a time, in a land fa",
+        "tokens": 20,
+        "time_ms": 266.6,
+        "tok_per_sec": 75.0,
+        "peak_vram_mb": 1517.0
+      },
+      {
+        "prompt": "Water boils at",
+        "tokens": 20,
+        "time_ms": 269.6,
+        "tok_per_sec": 74.2,
+        "peak_vram_mb": 1516.0
+      },
+      {
+        "prompt": "List three primary colors:",
+        "tokens": 20,
+        "time_ms": 272.2,
+        "tok_per_sec": 73.5,
+        "peak_vram_mb": 1517.0
+      },
+      {
+        "prompt": "If x + 5 = 12, then x equals",
+        "tokens": 20,
+        "time_ms": 266.0,
+        "tok_per_sec": 75.2,
+        "peak_vram_mb": 1518.0
+      },
+      {
+        "prompt": "The speed of light is approxim",
+        "tokens": 20,
+        "time_ms": 268.3,
+        "tok_per_sec": 74.6,
+        "peak_vram_mb": 1517.0
+      },
+      {
+        "prompt": "What causes thunder?",
+        "tokens": 20,
+        "time_ms": 264.8,
+        "tok_per_sec": 75.5,
+        "peak_vram_mb": 1516.0
+      }
+    ]
+  },
+  "hf_tq6": {
+    "avg_tok_per_sec": 46.58,
+    "avg_time_ms": 433.61,
+    "avg_peak_vram_mb": 1518.1,
+    "per_prompt": [
+      {
+        "prompt": "The capital of France is",
+        "tokens": 20,
+        "time_ms": 567.3,
+        "tok_per_sec": 35.3,
+        "peak_vram_mb": 1517.0
+      },
+      {
+        "prompt": "Explain gravity in one sentenc",
+        "tokens": 20,
+        "time_ms": 402.0,
+        "tok_per_sec": 49.8,
+        "peak_vram_mb": 1518.0
+      },
+      {
+        "prompt": "def fibonacci(n):\n    ",
+        "tokens": 20,
+        "time_ms": 418.1,
+        "tok_per_sec": 47.8,
+        "peak_vram_mb": 1517.0
+      },
+      {
+        "prompt": "The largest planet in our sola",
+        "tokens": 20,
+        "time_ms": 443.4,
+        "tok_per_sec": 45.1,
+        "peak_vram_mb": 1518.0
+      },
+      {
+        "prompt": "Once upon a time, in a land fa",
+        "tokens": 20,
+        "time_ms": 444.3,
+        "tok_per_sec": 45.0,
+        "peak_vram_mb": 1520.0
+      },
+      {
+        "prompt": "Water boils at",
+        "tokens": 20,
+        "time_ms": 407.7,
+        "tok_per_sec": 49.1,
+        "peak_vram_mb": 1517.0
+      },
+      {
+        "prompt": "List three primary colors:",
+        "tokens": 20,
+        "time_ms": 404.2,
+        "tok_per_sec": 49.5,
+        "peak_vram_mb": 1517.0
+      },
+      {
+        "prompt": "If x + 5 = 12, then x equals",
+        "tokens": 20,
+        "time_ms": 433.9,
+        "tok_per_sec": 46.1,
+        "peak_vram_mb": 1522.0
+      },
+      {
+        "prompt": "The speed of light is approxim",
+        "tokens": 20,
+        "time_ms": 415.6,
+        "tok_per_sec": 48.1,
+        "peak_vram_mb": 1518.0
+      },
+      {
+        "prompt": "What causes thunder?",
+        "tokens": 20,
+        "time_ms": 399.6,
+        "tok_per_sec": 50.0,
+        "peak_vram_mb": 1517.0
+      }
+    ]
+  },
+  "dendrite": {
+    "total_time_s": 60.6,
+    "raw_output": [
+      {
+        "context": 16,
+        "tok_per_sec": 11.2
+      },
+      {
+        "context": 64,
+        "tok_per_sec": 11.3
+      },
+      {
+        "context": 256,
+        "tok_per_sec": 10.6
+      },
+      {
+        "context": 512,
+        "tok_per_sec": 9.6
+      },
+      {
+        "context": 1024,
+        "tok_per_sec": 7.8
+      },
+      {
+        "context": 2048,
+        "tok_per_sec": 5.5
+      }
+    ],
+    "model_load_s": 1.58,
+    "generation_tok_per_sec": 11.2
+  }
+}

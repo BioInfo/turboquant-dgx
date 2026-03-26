@@ -23,3 +23,23 @@ The attention mask is not set and cannot be inferred from input because pad toke
     Avg: 69.2 tok/s, 342ms, 1517MB peak
 
   TurboQuant 6-bit keys:
+    Avg: 46.6 tok/s, 434ms, 1518MB peak
+
+--- Dendrite (Rust + Candle) ---
+  Building Dendrite (release)...
+  Running Dendrite inference...
+
+======================================================================
+COMPARISON
+======================================================================
+
+Metric                         |      HF FP16 |       HF TQ6 |     Dendrite
+----------------------------------------------------------------------
+Avg tok/s                      |       69.2 |       46.6 |       11.2
+Model load (s)                 |           ~2 |           ~2 |       1.58
+Peak VRAM (MB)                 |       1517 |       1518 |          TBD
+Language                       |       Python |       Python |         Rust
+TurboQuant format              |         None |        Cache |   PageFormat
+KV Management                  | DynamicCache |     TQ Cache |    PagedAttn
+
+Saved to results/benchmarks/dendrite-vs-hf.json
