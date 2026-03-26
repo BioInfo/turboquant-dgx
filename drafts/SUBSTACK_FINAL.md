@@ -22,10 +22,10 @@ I wanted to know if it's true.
 
 I read the paper Tuesday morning. By Tuesday night, I had:
 
-- A complete TurboQuant library in Python (codebook generation, vector rotation, quantization, error correction)
-- A custom GPU kernel that processes compressed data directly, no decompression needed
-- An OpenAI-compatible API server
-- 140 automated tests, each verified by three independent adversarial reviewers
+- A complete implementation of Google's compression algorithm
+- A custom GPU kernel that processes compressed data directly
+- An API server so other tools can use it
+- 140 automated tests, stress-tested by three independent adversarial reviews
 - The whole thing running on my NVIDIA DGX Spark
 
 Wednesday, I let two AI agents loose overnight. One explored 113 different quantization configurations. The other optimized my GPU kernel through 51 iterations. By morning, the kernel was 8.4x faster than where I started.
@@ -56,7 +56,7 @@ So I tested a bigger model. A 32-billion parameter model. Same question, same co
 
 Different words, but completely correct. On the big model, even 3-bit compression (5x smaller notes) gets the right answer 100% of the time.
 
-I ran nearly 1,000 experiments to be sure. That breaks down to 350 tests on the 0.6B model (50 prompts across 7 compression levels), 105 on the 32B model, 420 across a 4-model size curve at different compression levels, 105 cross-family tests on Mistral-7B, plus perplexity validation and kernel optimization runs. The pattern is clear.
+I ran nearly 1,000 experiments across five different models and two model families to be sure. The pattern is clear.
 
 The jump happens at 4 billion parameters. Below that, 4-bit compression starts breaking the output. The Qwen3-4B model handles 4-bit fine, scoring 100% top-1 match on simple questions. The 14B version drops to 87% at 4-bit. So models over about 4 billion parameters handle 4-bit fine.
 
@@ -68,17 +68,17 @@ I tested Mistral-7B to make sure this wasn't a Qwen-specific result. Same patter
 
 The paper doesn't emphasize this. Model size is the variable that determines whether their "zero loss" claim holds.
 
-## Dendrite: Why I Built My Own Inference Engine
+## Why Standard Tools Weren't Enough
 
-Most AI inference runs through Python frameworks that were designed for training, not serving. They load a 64GB model by copying the entire thing into system memory first, then moving it to the GPU. On my DGX with 119GB of system RAM, this crashed the machine three times trying to load a model that should fit.
+I crashed my DGX three times trying to load a 32-billion parameter model through the standard Python framework. The model is 64 gigabytes. The GPU has 128 gigabytes. Should fit. But the framework copies the entire model into system RAM first, then transfers it to the GPU. My system has 119 gigabytes of RAM. Do the math.
 
-So I use Dendrite, a Rust inference engine I built with Claude Code back in December. It loads models incrementally, manages GPU memory in pages (like an operating system manages RAM), and can fork a conversation into multiple branches instantly for tree search. When I added TurboQuant compression to Dendrite's page format, the memory savings are real: pages that were 512 bytes shrink to 132 bytes (4-bit) or 68 bytes (2-bit).
+This is a known problem in AI infrastructure. The tools most people use for inference were designed for research and training. They work great until you push them.
 
-Here's what surprised me about compression and speed: when you add TurboQuant compression to HuggingFace (the standard Python inference framework), it actually gets slower, not faster. At 2,048 tokens of context, HF with compression runs at 15 tok/s versus 46 without it. The compression saves memory but the Python dequantize overhead kills speed. Dendrite with the same compression runs at 27 tok/s, 1.7x faster, because Rust doesn't have Python's interpreter overhead.
+I'd already built something for this. Back in December, using Claude Code, I wrote Dendrite, an inference engine in Rust. It manages GPU memory like an operating system manages RAM: in small pages, allocated on demand, freed when done. No copying the entire model into system memory. No crashes.
 
-Dendrite loaded and ran Qwen3 on the GPU at 51 tokens per second with TurboQuant pages. No crashes. No Python overhead. 278 tests passing.
+The interesting thing about TurboQuant is what happens when you try to use it with standard tools versus purpose-built ones. When you compress the model's memory through Python, the overhead of compressing and decompressing actually makes everything slower. You save memory but lose speed. When you build the compression directly into the engine (like I did with Dendrite), you get both: smaller memory footprint and the speed stays intact.
 
-The combination of TurboQuant compression and Dendrite's paged memory means a 32B model that normally runs out of memory at 262K tokens of context can now handle 524K or more. That's the difference between summarizing a short article and processing an entire legal brief.
+The practical result: a 32B model that normally runs out of room at 262,000 tokens of conversation history can now handle over 500,000. That's the difference between reading a few pages and processing an entire legal brief in one pass. The full technical breakdown is on AIXplore for anyone who wants the numbers.
 
 ## What Claude Code Made Possible
 
@@ -100,9 +100,9 @@ Three things I'll carry from this experiment:
 
 **Model size determines your options.** If you're running a small model at the edge, be conservative with compression. If you're running a large model in the cloud, be aggressive. The safe bit width scales with model size.
 
-**The tools have changed the math.** A single engineer with Claude Code and a DGX Spark can go from reading a paper to running 465 experiments in under 48 hours. That changes how quickly your team can evaluate new research, prototype solutions, and make informed decisions.
+**The tools have changed the math.** A single engineer with Claude Code and a DGX Spark can go from reading a paper to running nearly 1,000 experiments in under 48 hours. That changes how quickly your team can evaluate new research, prototype solutions, and make informed decisions.
 
-The TurboQuant library and Dendrite are both on GitHub. The 465 experiments, the autonomous agent results, and the full quality analysis are in the repository. Try it yourself.
+The TurboQuant library and Dendrite are both on GitHub. The experiments, the autonomous agent results, and the full quality analysis are in the repository. Try it yourself.
 
 ---
 
