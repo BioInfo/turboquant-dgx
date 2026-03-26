@@ -32,21 +32,19 @@ def unpack_4bit(packed: torch.Tensor, original_last_dim: int) -> torch.Tensor:
     """Unpack 4-bit packed bytes back to individual uint8 indices.
 
     Args:
-        packed: Packed uint8 tensor.
+        packed: Packed uint8 tensor with last dim = original_last_dim // 2.
         original_last_dim: Original last dimension size (before packing).
 
     Returns:
-        uint8 tensor with values in [0, 15].
+        uint8 tensor with values in [0, 15], last dim = original_last_dim.
     """
-    even = packed >> 4
-    odd = packed & 0x0F
-    out = torch.zeros(
-        *packed.shape[:-1], original_last_dim,
-        dtype=torch.uint8, device=packed.device,
-    )
-    out[..., 0::2] = even
-    out[..., 1::2] = odd
-    return out
+    even = packed >> 4      # high nibble
+    odd = packed & 0x0F     # low nibble
+    # Interleave: stack along a new dim then reshape
+    # even: (..., packed_dim), odd: (..., packed_dim)
+    # -> interleaved: (..., packed_dim, 2) -> (..., original_last_dim)
+    interleaved = torch.stack([even, odd], dim=-1)
+    return interleaved.reshape(*packed.shape[:-1], original_last_dim)
 
 
 def pack_2bit(indices: torch.Tensor) -> torch.Tensor:
@@ -73,15 +71,8 @@ def unpack_2bit(packed: torch.Tensor, original_last_dim: int) -> torch.Tensor:
     b = (packed >> 4) & 0x03
     c = (packed >> 2) & 0x03
     d = packed & 0x03
-    out = torch.zeros(
-        *packed.shape[:-1], original_last_dim,
-        dtype=torch.uint8, device=packed.device,
-    )
-    out[..., 0::4] = a
-    out[..., 1::4] = b
-    out[..., 2::4] = c
-    out[..., 3::4] = d
-    return out
+    interleaved = torch.stack([a, b, c, d], dim=-1)
+    return interleaved.reshape(*packed.shape[:-1], original_last_dim)
 
 
 def pack_indices(indices: torch.Tensor, num_bits: int) -> torch.Tensor:
