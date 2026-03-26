@@ -79,7 +79,6 @@ def _turboquant_qk_kernel(
 _cb_cache = {}
 _out_cache = {}
 _block_cache = {}
-_grid_cache = {}
 
 
 def turboquant_attention_scores(
@@ -134,30 +133,23 @@ def turboquant_attention_scores(
         out = torch.empty(BH, seq_q, seq_k, device=q_flat.device, dtype=torch.float32)
         _out_cache[out_key] = out
 
-    # Cache block sizes
-    block_key = (seq_q, seq_k, head_dim)
-    cached_blocks = _block_cache.get(block_key)
-    if cached_blocks is None:
+    # Cache block sizes, grid, and strides
+    launch_key = (BH, seq_q, seq_k, head_dim)
+    launch = _block_cache.get(launch_key)
+    if launch is None:
         BLOCK_SQ = min(32, seq_q)
         BLOCK_SK = min(64, seq_k)
         BLOCK_D = min(128, head_dim)
         BLOCK_SQ = max(1, 1 << (BLOCK_SQ - 1).bit_length()) if BLOCK_SQ > 1 else 1
         BLOCK_SK = max(1, 1 << (BLOCK_SK - 1).bit_length()) if BLOCK_SK > 1 else 1
         BLOCK_D = max(1, 1 << (BLOCK_D - 1).bit_length()) if BLOCK_D > 1 else 1
-        cached_blocks = (BLOCK_SQ, BLOCK_SK, BLOCK_D)
-        _block_cache[block_key] = cached_blocks
-    BLOCK_SQ, BLOCK_SK, BLOCK_D = cached_blocks
-
-    grid_key = (BH, seq_q, seq_k, BLOCK_SQ, BLOCK_SK)
-    grid = _grid_cache.get(grid_key)
-    if grid is None:
         grid = (BH, triton.cdiv(seq_q, BLOCK_SQ), triton.cdiv(seq_k, BLOCK_SK))
-        _grid_cache[grid_key] = grid
-
-    # Pre-compute strides for contiguous tensors
-    sq_hd = seq_q * head_dim
-    sk_hd = seq_k * head_dim
-    sq_sk = seq_q * seq_k
+        sq_hd = seq_q * head_dim
+        sk_hd = seq_k * head_dim
+        sq_sk = seq_q * seq_k
+        launch = (BLOCK_SQ, BLOCK_SK, BLOCK_D, grid, sq_hd, sk_hd, sq_sk)
+        _block_cache[launch_key] = launch
+    BLOCK_SQ, BLOCK_SK, BLOCK_D, grid, sq_hd, sk_hd, sq_sk = launch
 
     _turboquant_qk_kernel[grid](
         q_flat, k_idx_flat, k_norm_flat, cb, out,
