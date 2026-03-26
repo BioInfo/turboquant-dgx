@@ -76,6 +76,9 @@ def _turboquant_qk_kernel(
     tl.store(out_ptrs, acc.to(tl.float32), mask=sq_mask[:, None] & sk_mask[None, :])
 
 
+_cb_cache = {}
+
+
 def turboquant_attention_scores(
     q_rotated: torch.Tensor,
     k_indices: torch.Tensor,
@@ -85,7 +88,7 @@ def turboquant_attention_scores(
 ) -> torch.Tensor:
     """Compute attention scores Q @ K^T from quantized keys."""
     batch, heads, seq_q, head_dim = q_rotated.shape
-    _, _, seq_k, _ = k_indices.shape
+    seq_k = k_indices.shape[2]
     num_centroids = codebook.shape[0]
 
     if head_dim < 16:
@@ -94,15 +97,24 @@ def turboquant_attention_scores(
             f"Triton's tl.dot() requires minimum K dimension of 16."
         )
 
-    q_flat = q_rotated.reshape(batch * heads, seq_q, head_dim).contiguous()
-    k_idx_flat = k_indices.reshape(batch * heads, seq_k, head_dim).contiguous()
-    k_norm_flat = k_norms.reshape(batch * heads, seq_k).contiguous()
+    BH = batch * heads
+    q_flat = q_rotated.reshape(BH, seq_q, head_dim).contiguous().float()
+    k_idx_flat = k_indices.reshape(BH, seq_k, head_dim).contiguous()
+    k_norm_flat = k_norms.reshape(BH, seq_k).contiguous().float()
 
-    q_flat = q_flat.float()
-    k_norm_flat = k_norm_flat.float()
-    codebook = codebook.half().contiguous()
+    # Cache codebook conversion
+    cb_key = codebook.data_ptr()
+    cb = _cb_cache.get(cb_key)
+    if cb is None:
+        NC = max(1, 1 << (num_centroids - 1).bit_length()) if num_centroids > 1 else 1
+        cb = codebook.half().contiguous()
+        if NC > num_centroids:
+            cb = torch.nn.functional.pad(cb, (0, NC - num_centroids))
+        _cb_cache[cb_key] = (cb, NC)
+    else:
+        cb, NC = cb
 
-    out = torch.empty(batch * heads, seq_q, seq_k, device=q_flat.device, dtype=torch.float32)
+    out = torch.empty(BH, seq_q, seq_k, device=q_flat.device, dtype=torch.float32)
 
     BLOCK_SQ = min(32, seq_q)
     BLOCK_SK = min(64, seq_k)
@@ -111,14 +123,10 @@ def turboquant_attention_scores(
     BLOCK_SK = max(1, 1 << (BLOCK_SK - 1).bit_length()) if BLOCK_SK > 1 else 1
     BLOCK_D = max(1, 1 << (BLOCK_D - 1).bit_length()) if BLOCK_D > 1 else 1
 
-    NC = max(1, 1 << (num_centroids - 1).bit_length()) if num_centroids > 1 else 1
-    if NC > num_centroids:
-        codebook = torch.nn.functional.pad(codebook, (0, NC - num_centroids))
-
-    grid = (batch * heads, triton.cdiv(seq_q, BLOCK_SQ), triton.cdiv(seq_k, BLOCK_SK))
+    grid = (BH, triton.cdiv(seq_q, BLOCK_SQ), triton.cdiv(seq_k, BLOCK_SK))
 
     _turboquant_qk_kernel[grid](
-        q_flat, k_idx_flat, k_norm_flat, codebook, out,
+        q_flat, k_idx_flat, k_norm_flat, cb, out,
         q_flat.stride(0), q_flat.stride(1), q_flat.stride(2),
         k_idx_flat.stride(0), k_idx_flat.stride(1), k_idx_flat.stride(2),
         k_norm_flat.stride(0), k_norm_flat.stride(1),

@@ -22,10 +22,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 CONFIG = {
     "num_bits": 4,              # 1, 2, 3, 4, 5, 6, 8
     "quantize_values": True,    # True = quantize both K and V
-    "codebook_iterations": 300, # Lloyd-Max iterations
-    "use_qjl": False,          # QJL error correction
+    "codebook_iterations": 50,  # Lloyd-Max iterations (no effect on quality)
+    "use_qjl": False,          # QJL error correction (no effect on metrics)
     "qjl_projection_dim": 64,  # QJL projection dimensions
-    "eval_context": 4096,      # Context length for evaluation
+    "eval_context": 8192,      # Context length for evaluation
 }
 # ============================================================
 

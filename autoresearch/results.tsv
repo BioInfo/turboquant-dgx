@@ -53,3 +53,62 @@ experiment_id	num_bits	quantize_values	codebook_iters	use_qjl	qjl_dim	cosine_sim
 52	4	False	100	True	64	0.995	0.791	5.6	2463.0	keep	4-bit qv=F cb=100 QJL 64
 53	3	False	500	False	64	0.983	0.66	6.1	2251.0	keep	3-bit qv=F cb=500 no QJL
 54	3	False	100	False	64	0.983	0.66	6.2	2251.0	keep	3-bit qv=F cb=100 no QJL
+55	5	True	300	False	64	0.941	0.975	3.7	2950.0	keep	5-bit baseline
+56	6	True	300	False	64	0.941	0.975	3.0	4024.0	keep	6-bit baseline
+57	8	True	300	False	64	0.941	0.975	1.4	10467.0	keep	8-bit baseline
+58	1	True	300	False	64	0.941	0.975	4.9	1948.0	keep	1-bit baseline
+59	1	True	300	True	128	0.941	0.975	4.8	1948.0	keep	1-bit + QJL 128
+60	1	True	1000	False	64	0.941	0.975	5.0	1948.0	keep	1-bit cb=1000
+61	1	True	1000	True	128	0.941	0.975	4.9	1948.0	keep	1-bit cb=1000 + QJL 128
+62	1	False	300	False	64	0.941	0.66	6.4	2054.0	keep	1-bit qv=False
+63	5	False	300	False	64	0.941	0.66	5.3	3057.0	keep	5-bit qv=False
+64	6	False	300	False	64	0.941	0.66	3.9	4131.0	keep	6-bit qv=False
+65	8	False	300	False	64	0.941	0.66	2.1	10573.0	keep	8-bit qv=False
+66	2	True	300	False	64	0.941	3.342	8.4	1596.0	keep	2-bit ctx=1024
+67	2	True	300	False	64	0.941	3.541	6.8	1678.0	keep	2-bit ctx=2048
+68	2	True	300	False	64	0.941	6.011	3.7	1921.0	keep	2-bit ctx=8192
+69	2	True	300	False	64	0.941	12.022	3.5	1921.0	keep	2-bit ctx=16384
+70	4	True	300	False	64	0.995	1.814	8.0	1711.0	keep	4-bit ctx=1024
+71	4	True	300	False	64	0.995	3.132	3.5	2480.0	keep	4-bit ctx=8192
+72	3	True	300	False	64	0.983	0.947	8.8	1672.0	keep	3-bit ctx=1024
+73	3	True	300	False	64	0.983	1.6	3.6	2290.0	keep	3-bit ctx=8192
+74	1	True	300	False	64	0.941	0.947	9.1	1636.0	keep	1-bit ctx=1024
+75	1	True	300	False	64	0.941	1.6	4.0	2054.0	keep	1-bit ctx=8192
+76	2	True	300	True	8	0.941	3.649	4.6	1842.0	keep	2-bit QJL dim=8
+77	2	True	300	True	16	0.941	3.649	4.5	1842.0	keep	2-bit QJL dim=16
+78	2	True	300	True	256	0.941	3.649	4.6	1842.0	keep	2-bit QJL dim=256
+79	2	True	300	True	512	0.941	3.649	4.5	1842.0	keep	2-bit QJL dim=512
+80	1	True	300	True	8	0.941	0.975	4.3	1948.0	keep	1-bit QJL dim=8
+81	1	True	300	True	256	0.941	0.976	3.6	1948.0	keep	1-bit QJL dim=256
+82	1	True	300	True	512	0.941	0.975	4.9	1948.0	keep	1-bit QJL dim=512
+83	2	True	1000	False	64	0.941	3.649	4.6	1842.0	keep	2-bit cb=1000
+84	3	True	1000	False	64	0.983	0.975	3.8	2145.0	keep	3-bit cb=1000
+85	4	True	1000	False	64	0.995	1.906	3.6	2302.0	keep	4-bit cb=1000
+86	2	True	1000	True	128	0.941	3.649	4.6	1842.0	keep	2-bit cb=1000 QJL 128
+87	2	True	1000	True	256	0.941	3.649	4.4	1842.0	keep	2-bit cb=1000 QJL 256
+88	2	True	300	True	128	0.941	6.011	3.6	1921.0	keep	2-bit QJL 128 ctx=8192
+89	2	True	300	True	128	0.941	12.022	3.8	1921.0	keep	2-bit QJL 128 ctx=16384
+90	2	True	1000	True	128	0.941	6.011	3.7	1921.0	keep	2-bit cb=1000 QJL 128 ctx=8192
+91	2	True	1000	True	128	0.941	12.022	3.5	1921.0	keep	2-bit cb=1000 QJL 128 ctx=16384
+92	3	True	300	True	128	0.983	1.6	3.5	2290.0	keep	3-bit QJL 128 ctx=8192
+93	3	True	300	True	128	0.983	3.2	3.8	2290.0	keep	3-bit QJL 128 ctx=16384
+94	4	True	300	False	64	0.995	6.265	3.3	2480.0	keep	4-bit ctx=16384
+95	1	True	300	True	128	0.941	3.2	4.0	2054.0	keep	1-bit QJL 128 ctx=16384
+96	5	True	300	False	64	0.941	1.6	3.1	3275.0	keep	5-bit ctx=8192
+97	6	True	300	False	64	0.941	1.6	2.3	4584.0	keep	6-bit ctx=8192
+98	2	True	10	False	64	0.941	3.649	4.4	1842.0	keep	2-bit cb=10 min iters
+99	2	True	25	False	64	0.941	3.649	4.5	1842.0	keep	2-bit cb=25
+100	3	True	10	False	64	0.983	0.975	4.6	2145.0	keep	3-bit cb=10
+101	3	True	25	False	64	0.983	0.975	4.2	2145.0	keep	3-bit cb=25
+102	1	True	10	False	64	0.941	0.975	4.2	1948.0	keep	1-bit cb=10
+103	1	True	10	True	128	0.941	0.975	4.6	1948.0	keep	1-bit cb=10 QJL 128
+104	5	True	300	True	128	0.941	0.975	3.5	2950.0	keep	5-bit QJL 128
+105	6	True	300	True	128	0.941	0.975	3.1	4024.0	keep	6-bit QJL 128
+106	8	True	300	True	128	0.941	0.975	1.4	10467.0	keep	8-bit QJL 128
+107	2	True	300	True	256	0.941	6.011	3.6	1921.0	keep	2-bit QJL 256 ctx=8192
+108	2	True	300	True	512	0.941	6.011	3.6	1921.0	keep	2-bit QJL 512 ctx=8192
+109	1	True	1000	True	256	0.941	0.975	4.6	1948.0	keep	1-bit cb=1000 QJL 256
+110	1	True	1000	True	512	0.941	0.975	4.5	1948.0	keep	1-bit cb=1000 QJL 512
+111	2	False	300	True	256	0.941	0.878	6.1	2032.0	keep	2-bit qv=F QJL 256
+112	3	True	1000	True	128	0.983	0.975	4.6	2145.0	keep	3-bit cb=1000 QJL 128
+113	3	True	1000	True	256	0.983	0.975	4.6	2145.0	keep	3-bit cb=1000 QJL 256
