@@ -45,7 +45,9 @@ We further question whether KV vector cosine similarity (the paper's primary met
 
 During autoregressive decoding, KV vectors are cached to avoid recomputation. Memory usage per token is:
 
-$$\text{Memory} = 2 \times L \times H_{kv} \times d \times 2 \text{ bytes}$$
+
+    Memory = 2 * L * H_kv * d * 2  bytes
+
 
 where L is the number of layers, H_kv is the number of KV heads, d is the head dimension, and 2 is for keys and values. For Qwen3-32B (64 layers, 8 KV heads, d=128), this amounts to 131 KB per token in float16. For a 1M token context, KV cache alone requires 131 GB.
 
@@ -90,11 +92,15 @@ We implement TurboQuant following the ICLR 2026 paper exactly.
 
 Generate random orthogonal matrix Q via QR decomposition of a Gaussian matrix:
 
-$$\mathbf{Q}, \mathbf{R} = \text{QR}(\mathbf{G}), \quad \mathbf{G} \sim \mathcal{N}(0, 1)^{d \times d}$$
+
+    Q, R = QR(G),    G ~ N(0, 1)^(d * d)
+
 
 Rotate KV vectors:
 
-$$\mathbf{x}_{\text{rot}} = \mathbf{Q}^T \mathbf{x}$$
+
+    x_rot = Q^T x
+
 
 **Step 2: Lloyd-Max Quantization**
 
@@ -104,13 +110,17 @@ For each coordinate, run Lloyd-Max optimization to find the optimal scalar quant
 
 Project residuals to 1 dimension:
 
-$$r_{\text{jl}} = \mathbf{v}^T (\mathbf{x} - \text{dequantize}(\mathbf{x}_q))$$
+
+    r_jl = v^T (x - dequantize(x_q))
+
 
 where v is a random unit vector. Store the sign bit: sign(r_jl).
 
 During inference, add back the correction:
 
-$$\tilde{\mathbf{x}} = \text{dequantize}(\mathbf{x}_q) + \text{sign}(r_{\text{jl}}) \times \text{correction_magnitude}$$
+
+    ~x = dequantize(x_q) + sign(r_jl) * correction_magnitude
+
 
 ### 3.2 Experimental Setup
 
@@ -150,7 +160,9 @@ We compare four metrics to understand how they relate to generation quality.
 
 For each layer, compute cosine similarity between original and dequantized KV vectors:
 
-$$\text{KV\_cosine} = \frac{\mathbf{KV}_{\text{orig}} \cdot \mathbf{KV}_{\text{quantized}}}{|\mathbf{KV}_{\text{orig}}| |\mathbf{KV}_{\text{quantized}}|}$$
+
+    KV\_cosine = \frac{KV_orig * KV_quantized}{|KV_orig| |KV_quantized|}
+
 
 Average across all layers and timesteps.
 
@@ -158,7 +170,9 @@ Average across all layers and timesteps.
 
 After full forward pass with quantized KV cache, compute cosine similarity between float16 and quantized logits:
 
-$$\text{Logit\_cosine} = \frac{\mathbf{l}_{\text{fp16}} \cdot \mathbf{l}_{\text{quantized}}}{|\mathbf{l}_{\text{fp16}}| |\mathbf{l}_{\text{quantized}}|}$$
+
+    Logit\_cosine = \frac{l_fp16 * l_quantized}{|l_fp16| |l_quantized|}
+
 
 This metric is downstream of all transformer layers and captures cumulative error.
 
@@ -178,7 +192,9 @@ Unigram overlap between generated text (baseline) and quantized text, as a rough
 
 Compute cross-entropy loss on 8 held-out evaluation texts:
 
-$$\text{PPL} = \exp\left(-\frac{1}{N} \sum_{i} \log P(x_i)\right)$$
+
+    PPL = exp-(1)/(N) sum_i log P(x_i)
+
 
 Baseline perplexity reported per model; we report delta vs baseline.
 
@@ -213,7 +229,9 @@ At 4-bit, KV cosine is 0.995 (excellent) but top-1 match is only 50% (binary per
 
 The 0.6B model has 28 layers. If each layer compounds the error multiplicatively:
 
-$$\text{Expected logit cosine} \approx 0.995^{28} \approx 0.868$$
+
+    Expected logit cosine ~ 0.995^(28) ~ 0.868
+
 
 Measured logit cosine at 4-bit: 0.816. This rough approximation matches (within 6%), suggesting errors compound roughly multiplicatively across layers.
 
@@ -321,19 +339,27 @@ KV vector cosine similarity is a local metric. It measures whether individual KV
 
 In a transformer, each layer applies attention and feed-forward:
 
-$$\mathbf{h}_{t+1} = \text{FFN}(\text{Attention}(\mathbf{h}_t, \mathbf{K}, \mathbf{V}))$$
+
+    h_t+1 = FFN(Attention(h_t, K, V))
+
 
 If KV vectors are quantized, the attention output is slightly different:
 
-$$\tilde{\mathbf{a}} = \text{Attention}(\mathbf{h}_t, \tilde{\mathbf{K}}, \tilde{\mathbf{V}}) = \mathbf{a} + \delta\mathbf{a}$$
+
+    ~a = Attention(h_t, ~K, ~V) = a + deltaa
+
 
 This error propagates to the next layer. If we assume errors are multiplicative (rough approximation):
 
-$$\delta\mathbf{h}_t \approx \prod_{i=1}^{t} (1 + \epsilon_i)$$
+
+    deltah_t ~ prod_i=1^(t) (1 + epsilon_i)
+
 
 where epsilon_i is the relative error at layer i. For 28 layers with 0.5% error per layer:
 
-$$\text{Total error} \approx (1.005)^{28} \approx 1.15 \text{ (15% degradation)}$$
+
+    Total error ~ (1.005)^(28) ~ 1.15  (15% degradation)
+
 
 Our observation of logit cosine degrading from 0.995 to 0.816 (18% degradation) is consistent with this order-of-magnitude estimate.
 
@@ -341,7 +367,9 @@ Our observation of logit cosine degrading from 0.995 to 0.816 (18% degradation) 
 
 The softmax function is sharply peaked. Small changes in logits can flip the argmax:
 
-$$\text{softmax}(\mathbf{l}) = \frac{e^{l_i}}{\sum_j e^{l_j}}$$
+
+    softmax(l) = \frac{e^(l_i)}{sum_j e^(l_j)
+
 
 If two logits are close (e.g., l_1 = 0.10 and l_2 = 0.09), softmax gives probabilities (0.526, 0.474). A small error that shifts these to (0.10, 0.08) flips the probability distribution to (0.530, 0.470), which is only a 0.6% change. However, if l_1 = 0.05 and l_2 = -0.05, softmax gives (0.525, 0.475); the same logit error shifts to (0.054, -0.06), flipping probabilities to (0.529, 0.471), again only 0.8% change. But if l_1 = 0.001 and l_2 = -0.001, softmax gives (0.5005, 0.4995); a small error of 0.01 to both logits shifts to (0.011, -0.009), flipping argmax entirely.
 
@@ -355,11 +383,15 @@ We identify three mechanisms.
 
 In Qwen3, KV heads are shared via grouped query attention (GQA). With 8 KV heads and 64 query heads, each KV head is broadcast 8 times. Quantization errors in KV are averaged across these multiple uses:
 
-$$\text{Attention}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) = \text{concat}(\text{head}_1, \ldots, \text{head}_8)$$
+
+    Attention(Q, K, V) = concat(head_1, ..., head_8)
+
 
 If head_i has quantization error delta_i, the total error is:
 
-$$\sum_i \delta_i / 8$$
+
+    sum_i delta_i / 8
+
 
 Errors largely cancel out. For a 0.6B model with only 16 query heads total and 8 KV heads, the averaging effect is weaker. For a 32B model with 64 query heads and 8 KV heads, the averaging effect is much stronger.
 
@@ -367,11 +399,15 @@ Errors largely cancel out. For a 0.6B model with only 16 query heads total and 8
 
 Each transformer layer has a residual connection:
 
-$$\mathbf{h}_{t+1} = \mathbf{h}_t + \text{Sublayer}(\mathbf{h}_t)$$
+
+    h_t+1 = h_t + Sublayer(h_t)
+
 
 If the sublayer output differs by delta, the total difference is delta, not (1 + epsilon) * h_t. For wide hidden states (512 dim in 32B vs 192 dim in 0.6B), the delta is a smaller fraction of total h_t:
 
-$$\text{Relative error} = \frac{|\delta|}{|\mathbf{h}_t|} \propto \frac{1}{\text{hidden dim}}$$
+
+    Relative error = (|delta|)/(|h_t|) proportional to (1)/(hidden dim)
+
 
 Wider models have proportionally smaller relative errors, providing better buffering.
 
@@ -379,7 +415,9 @@ Wider models have proportionally smaller relative errors, providing better buffe
 
 For 0.6B (28 layers) and 32B (64 layers), if total error budget is fixed, error per layer is:
 
-$$\text{Per-layer error} = \frac{\text{Total budget}}{L}$$
+
+    Per-layer error = (Total budget)/(L)
+
 
 The 32B model can tolerate 2.3x more quantization error per layer (64 vs 28 layers) while maintaining the same overall accuracy. Alternatively, for the same per-layer quantization, the 32B model can tolerate larger quantization noise due to better error propagation properties.
 
