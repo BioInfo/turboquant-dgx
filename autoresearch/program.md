@@ -27,21 +27,37 @@ TurboQuant KV cache quantization configuration for NVIDIA GB10.
 
 ```python
 CONFIG = {
-    "num_bits": 4,           # Try: 2, 3, 4
+    "num_bits": 4,           # Try: 1, 2, 3, 4, 5, 6, 8
     "quantize_values": True, # Try: True, False
-    "codebook_iterations": 300, # Try: 50, 100, 200, 300, 500
+    "codebook_iterations": 300, # Try: 10, 25, 50, 100, 200, 300, 500, 1000
     "use_qjl": False,        # Try: True, False
-    "qjl_projection_dim": 64, # Try: 32, 64, 128
+    "qjl_projection_dim": 64, # Try: 8, 16, 32, 64, 128, 256, 512
+    "eval_context": 4096,    # Try: 1024, 2048, 4096, 8192, 16384
 }
 ```
 
-## Strategy Guidance
+## HARD TARGETS (must beat these)
 
-- Start by varying `num_bits` (this is the dominant lever)
-- Then try `quantize_values` True vs False
-- Then explore `codebook_iterations` (diminishing returns past 200)
-- QJL correction helps more at lower bit widths
-- Watch compression_ratio closely (this is the headline number)
+- compression_ratio > 3.0 (current best: 1.9x)
+- cosine_sim > 0.98 at whatever bit width achieves >3.0x compression
+- throughput > 3.0 tok/s
+
+## Strategy Guidance (Round 2 - GO DEEPER)
+
+Previous round found: 4-bit K+V gives 1.9x, codebook iterations don't matter.
+That's baseline. Now push harder:
+
+- **2-bit and 3-bit are the key frontier** (2-bit theoretical: 7.5x compression)
+- Does 2-bit + QJL recover enough quality to be usable?
+- What QJL projection_dim is the sweet spot for 2-bit?
+- Try extreme codebook iterations (1000) at 2-bit to see if it helps
+- Try larger eval_context (8192, 16384) to see if compression improves
+- What about 3-bit? Is it the Goldilocks zone (5x compression, >0.98 cosine)?
+- Try 1-bit (extreme) just to see what happens
+- Vary eval_context to find where compression ratio stabilizes
+- Combine: 2-bit K + 4-bit V (modify infer.py to support asymmetric)
+
+Be creative. Try at least 100 experiments. Log EVERYTHING.
 
 ## Results Format (results.tsv)
 

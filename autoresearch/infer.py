@@ -20,16 +20,17 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 # CONFIG - The agent modifies ONLY this section
 # ============================================================
 CONFIG = {
-    "num_bits": 4,              # 2, 3, or 4
+    "num_bits": 4,              # 1, 2, 3, 4, 5, 6, 8
     "quantize_values": True,    # True = quantize both K and V
     "codebook_iterations": 300, # Lloyd-Max iterations
     "use_qjl": False,          # QJL error correction
     "qjl_projection_dim": 64,  # QJL projection dimensions
+    "eval_context": 4096,      # Context length for evaluation
 }
 # ============================================================
 
 MODEL_ID = "Qwen/Qwen3-0.6B"
-EVAL_CONTEXT = 4096
+EVAL_CONTEXT = CONFIG.get("eval_context", 4096)
 GEN_TOKENS = 10
 
 

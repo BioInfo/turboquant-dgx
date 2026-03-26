@@ -23,7 +23,7 @@ def benchmark():
 
     results = {}
 
-    for seq_k in [256, 1024, 4096]:
+    for seq_k in [256, 1024, 4096, 16384]:
         q = torch.randn(batch, heads, 1, head_dim, device="cuda")
         q_rot = q.float() @ R.float().T
         k_idx = torch.randint(0, 16, (batch, heads, seq_k, head_dim),
