@@ -79,6 +79,7 @@ def _turboquant_qk_kernel(
 _cb_cache = {}
 _out_cache = {}
 _block_cache = {}
+_grid_cache = {}
 
 
 def turboquant_attention_scores(
@@ -147,7 +148,11 @@ def turboquant_attention_scores(
         _block_cache[block_key] = cached_blocks
     BLOCK_SQ, BLOCK_SK, BLOCK_D = cached_blocks
 
-    grid = (BH, triton.cdiv(seq_q, BLOCK_SQ), triton.cdiv(seq_k, BLOCK_SK))
+    grid_key = (BH, seq_q, seq_k, BLOCK_SQ, BLOCK_SK)
+    grid = _grid_cache.get(grid_key)
+    if grid is None:
+        grid = (BH, triton.cdiv(seq_q, BLOCK_SQ), triton.cdiv(seq_k, BLOCK_SK))
+        _grid_cache[grid_key] = grid
 
     # Pre-compute strides for contiguous tensors
     sq_hd = seq_q * head_dim
