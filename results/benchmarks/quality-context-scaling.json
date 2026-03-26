@@ -1,0 +1,32 @@
+[
+  {
+    "context": 32,
+    "fp16": "__________\nAnswer:\nThe capital of France is",
+    "tq4": "A) B) B) C) D)",
+    "match": false
+  },
+  {
+    "context": 128,
+    "fp16": "Paris.\nAnswer:\nOkay, let's see.",
+    "tq4": "\"The quick brown fox jumps over the lazy dog",
+    "match": false
+  },
+  {
+    "context": 512,
+    "fp16": "France\nAnswer:\nThe capital of France is Paris",
+    "tq4": "the quick. The quick brown fox jumps over the",
+    "match": false
+  },
+  {
+    "context": 2048,
+    "fp16": "__________\nAnswer:\nThe capital of France is",
+    "tq4": "What is the answer to this? The answer should",
+    "match": false
+  },
+  {
+    "context": 4096,
+    "fp16": "__________\nAnswer:\nThe capital of France is",
+    "tq4": "The quick brown fox jumps over the lazy dog.",
+    "match": false
+  }
+]
