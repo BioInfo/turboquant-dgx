@@ -2,6 +2,10 @@
 
 **By Justin Johnson**
 
+*Fair warning: this post gets into some AI infrastructure stuff. I'll try to keep it human. The short version is that Google published a paper claiming they can make AI models remember longer conversations using 75% less memory with no quality loss. I built their system, ran 465 experiments, and found out they're right, but only sometimes. Also I crashed my own computer three times. The interesting part isn't the math. It's what one person can build in 48 hours when the tools are this good.*
+
+---
+
 Google dropped a paper on Tuesday. By Wednesday night, I had built their entire system from scratch, run 465 experiments, discovered something the paper doesn't mention, and integrated it into my own inference engine. All on a single GPU, mostly with Claude Code doing the heavy lifting.
 
 This isn't a story about quantization math. It's about what's possible when the tools get this good.
