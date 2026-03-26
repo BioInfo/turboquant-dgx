@@ -1,0 +1,65 @@
+{
+  "results": [
+    {
+      "ctx": 8192,
+      "fp16_gb": 2.1,
+      "tq_gb": 1.1,
+      "ratio": 1.97,
+      "total_fp16": 66.1,
+      "total_tq": 65.1,
+      "fits_fp16": true,
+      "fits_tq": true
+    },
+    {
+      "ctx": 32768,
+      "fp16_gb": 8.6,
+      "tq_gb": 4.4,
+      "ratio": 1.97,
+      "total_fp16": 72.6,
+      "total_tq": 68.4,
+      "fits_fp16": true,
+      "fits_tq": true
+    },
+    {
+      "ctx": 65536,
+      "fp16_gb": 17.2,
+      "tq_gb": 8.7,
+      "ratio": 1.97,
+      "total_fp16": 81.2,
+      "total_tq": 72.7,
+      "fits_fp16": true,
+      "fits_tq": true
+    },
+    {
+      "ctx": 131072,
+      "fp16_gb": 34.4,
+      "tq_gb": 17.4,
+      "ratio": 1.97,
+      "total_fp16": 98.4,
+      "total_tq": 81.4,
+      "fits_fp16": true,
+      "fits_tq": true
+    },
+    {
+      "ctx": 262144,
+      "fp16_gb": 68.7,
+      "tq_gb": 34.9,
+      "ratio": 1.97,
+      "total_fp16": 132.7,
+      "total_tq": 98.9,
+      "fits_fp16": false,
+      "fits_tq": true
+    },
+    {
+      "ctx": 524288,
+      "fp16_gb": 137.4,
+      "tq_gb": 69.8,
+      "ratio": 1.97,
+      "total_fp16": 201.4,
+      "total_tq": 133.8,
+      "fits_fp16": false,
+      "fits_tq": false
+    }
+  ],
+  "compression": 1.97
+}

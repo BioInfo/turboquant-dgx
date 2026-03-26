@@ -20,6 +20,7 @@ from typing import Any, Optional
 import torch
 from transformers.cache_utils import Cache, CacheLayerMixin
 
+from turboquant.packing import pack_indices, unpack_indices
 from turboquant.polarquant import PolarQuant, random_rotation_matrix
 
 
@@ -35,15 +36,17 @@ class TurboQuantLayer(CacheLayerMixin):
     def __init__(self, polarquant: PolarQuant, quantize_values: bool = False):
         self.polarquant = polarquant
         self.quantize_values = quantize_values
+        self.num_bits = polarquant.num_bits
         self.is_initialized = False
+        self._head_dim = 0  # Set on first update
 
-        # Quantized key storage
-        self._key_indices: Optional[torch.Tensor] = None  # uint8
+        # Quantized key storage (BIT-PACKED for real compression)
+        self._key_indices: Optional[torch.Tensor] = None  # packed uint8
         self._key_norms: Optional[torch.Tensor] = None  # float
         self._rotation: Optional[torch.Tensor] = None
 
         # Value storage (quantized or full-precision)
-        self._val_indices: Optional[torch.Tensor] = None  # uint8 (if quantize_values)
+        self._val_indices: Optional[torch.Tensor] = None  # packed uint8
         self._val_norms: Optional[torch.Tensor] = None
         self._val_rotation: Optional[torch.Tensor] = None
 
@@ -83,19 +86,22 @@ class TurboQuantLayer(CacheLayerMixin):
         """
         if not self.is_initialized:
             self.lazy_initialization(key_states)
+            self._head_dim = key_states.shape[-1]
 
         # Quantize new keys
         new_indices, new_norms = self.polarquant.quantize_kv(
             key_states, self._rotation
         )
+        # Bit-pack indices for real compression (2 values per byte for 4-bit)
+        new_packed = pack_indices(new_indices, self.num_bits)
 
-        # Append to storage
+        # Append packed indices to storage
         if self._key_indices is None:
-            self._key_indices = new_indices
+            self._key_indices = new_packed
             self._key_norms = new_norms
         else:
             self._key_indices = torch.cat(
-                [self._key_indices, new_indices], dim=2
+                [self._key_indices, new_packed], dim=2
             )
             self._key_norms = torch.cat(
                 [self._key_norms, new_norms], dim=2
@@ -106,12 +112,13 @@ class TurboQuantLayer(CacheLayerMixin):
             new_v_indices, new_v_norms = self.polarquant.quantize_kv(
                 value_states, self._val_rotation
             )
+            new_v_packed = pack_indices(new_v_indices, self.num_bits)
             if self._val_indices is None:
-                self._val_indices = new_v_indices
+                self._val_indices = new_v_packed
                 self._val_norms = new_v_norms
             else:
                 self._val_indices = torch.cat(
-                    [self._val_indices, new_v_indices], dim=2
+                    [self._val_indices, new_v_packed], dim=2
                 )
                 self._val_norms = torch.cat(
                     [self._val_norms, new_v_norms], dim=2
@@ -124,15 +131,17 @@ class TurboQuantLayer(CacheLayerMixin):
 
         self._tokens_quantized += key_states.shape[2]
 
-        # Dequantize keys for attention (Phase 1 path; Phase 2 uses Triton)
+        # Dequantize keys for attention (unpack first, then dequantize)
+        unpacked_keys = unpack_indices(self._key_indices, self.num_bits, self._head_dim)
         full_keys = self.polarquant.dequantize_kv(
-            self._key_indices, self._key_norms, self._rotation
+            unpacked_keys, self._key_norms, self._rotation
         )
 
         # Dequantize values if quantized
         if self.quantize_values:
+            unpacked_vals = unpack_indices(self._val_indices, self.num_bits, self._head_dim)
             full_values = self.polarquant.dequantize_kv(
-                self._val_indices, self._val_norms, self._val_rotation
+                unpacked_vals, self._val_norms, self._val_rotation
             )
         else:
             full_values = self.values
