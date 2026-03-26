@@ -127,23 +127,30 @@ def turboquant_attention_scores(
         out = torch.empty(BH, seq_q, seq_k, device=q_flat.device, dtype=torch.float32)
         _out_cache[out_key] = out
 
-    # Cache block sizes, grid, and strides
+    # Cache block sizes, grid, strides, and tuned config per seq_k
     launch_key = (BH, seq_q, seq_k, head_dim)
     launch = _block_cache.get(launch_key)
     if launch is None:
         BLOCK_SQ = min(32, seq_q)
-        BLOCK_SK = min(64, seq_k)
-        BLOCK_D = min(128, head_dim)
         BLOCK_SQ = max(1, 1 << (BLOCK_SQ - 1).bit_length()) if BLOCK_SQ > 1 else 1
-        BLOCK_SK = max(1, 1 << (BLOCK_SK - 1).bit_length()) if BLOCK_SK > 1 else 1
+        BLOCK_D = min(128, head_dim)
         BLOCK_D = max(1, 1 << (BLOCK_D - 1).bit_length()) if BLOCK_D > 1 else 1
+        # Adaptive BLOCK_SK and num_warps based on seq_k
+        if 2048 <= seq_k <= 8192:
+            BLOCK_SK = 32
+            nw = 1
+        else:
+            BLOCK_SK = 64
+            nw = 4
+        BLOCK_SK = min(BLOCK_SK, seq_k)
+        BLOCK_SK = max(1, 1 << (BLOCK_SK - 1).bit_length()) if BLOCK_SK > 1 else 1
         grid = (BH, triton.cdiv(seq_q, BLOCK_SQ), triton.cdiv(seq_k, BLOCK_SK))
         sq_hd = seq_q * head_dim
         sk_hd = seq_k * head_dim
         sq_sk = seq_q * seq_k
-        launch = (BLOCK_SQ, BLOCK_SK, BLOCK_D, grid, sq_hd, sk_hd, sq_sk)
+        launch = (BLOCK_SQ, BLOCK_SK, BLOCK_D, grid, sq_hd, sk_hd, sq_sk, nw)
         _block_cache[launch_key] = launch
-    BLOCK_SQ, BLOCK_SK, BLOCK_D, grid, sq_hd, sk_hd, sq_sk = launch
+    BLOCK_SQ, BLOCK_SK, BLOCK_D, grid, sq_hd, sk_hd, sq_sk, nw = launch
 
     _turboquant_qk_kernel[grid](
         q_flat, k_idx_flat, k_norm_flat, cb, out,
@@ -153,6 +160,7 @@ def turboquant_attention_scores(
         sq_sk, seq_k, 1,
         seq_q=seq_q, seq_k=seq_k, head_dim=head_dim, num_centroids=NC,
         BLOCK_SQ=BLOCK_SQ, BLOCK_SK=BLOCK_SK, BLOCK_D=BLOCK_D,
+        num_warps=nw,
     )
 
     if scale != 1.0:
