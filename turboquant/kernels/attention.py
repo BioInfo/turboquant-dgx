@@ -62,7 +62,7 @@ def _turboquant_qk_kernel(
 
         k_rotated = k_centroids * 2.0 - 1.0
 
-        acc += tl.dot(q_block.to(tl.float32), tl.trans(k_rotated.to(tl.float32)))
+        acc += tl.dot(q_block.to(tl.float16), tl.trans(k_rotated.to(tl.float16))).to(tl.float32)
 
     # Apply key norms
     kn_ptrs = (K_norm_ptr + bh_idx * stride_kn_bh + sk_offsets * stride_kn_sk)

@@ -9,3 +9,18 @@ experiment_id	num_bits	quantize_values	codebook_iters	use_qjl	qjl_dim	cosine_sim
 8	4	True	100	False	64	0.995	1.906	4.1	2302.0	keep	codebook sweep, 4-bit, iters=100
 9	4	True	200	False	64	0.995	1.906	3.9	2302.0	keep	codebook sweep, 4-bit, iters=200
 10	4	True	500	False	64	0.995	1.906	4.1	2302.0	keep	codebook sweep, 4-bit, iters=500
+11	3	True	50	False	64	0.983	0.975	4.3	2145.0	keep	codebook sweep, 3-bit, iters=50
+12	3	True	100	False	64	0.983	0.975	4.3	2145.0	keep	codebook sweep, 3-bit, iters=100
+13	3	True	200	False	64	0.983	0.975	4.4	2145.0	keep	codebook sweep, 3-bit, iters=200
+14	3	True	500	False	64	0.983	0.975	4.3	2145.0	keep	codebook sweep, 3-bit, iters=500
+15	2	True	50	False	64	0.941	3.649	4.4	1842.0	keep	codebook sweep, 2-bit, iters=50
+16	2	True	100	False	64	0.941	3.649	4.6	1842.0	keep	codebook sweep, 2-bit, iters=100
+17	2	True	200	False	64	0.941	3.649	4.4	1842.0	keep	codebook sweep, 2-bit, iters=200
+18	2	True	500	False	64	0.941	3.649	4.4	1842.0	keep	codebook sweep, 2-bit, iters=500
+19	4	False	50	False	64	0.995	0.791	5.8	2463.0	keep	codebook sweep qv=False, 4-bit, iters=50
+20	4	False	200	False	64	0.995	0.791	6.0	2463.0	keep	codebook sweep qv=False, 4-bit, iters=200
+21	4	False	500	False	64	0.995	0.791	5.8	2463.0	keep	codebook sweep qv=False, 4-bit, iters=500
+22	2	False	50	False	64	0.941	0.878	6.0	2032.0	keep	codebook sweep qv=False, 2-bit, iters=50
+23	2	False	200	False	64	0.941	0.878	6.2	2032.0	keep	codebook sweep qv=False, 2-bit, iters=200
+24	2	False	500	False	64	0.941	0.878	6.2	2032.0	keep	codebook sweep qv=False, 2-bit, iters=500
+25	4	True	300	True	32	0.995	1.906	4.0	2302.0	keep	QJL sweep, 4-bit, dim=32
