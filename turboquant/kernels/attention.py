@@ -93,12 +93,6 @@ def turboquant_attention_scores(
     seq_k = k_indices.shape[2]
     num_centroids = codebook.shape[0]
 
-    if head_dim < 16:
-        raise ValueError(
-            f"head_dim must be >= 16 for Triton kernel (got {head_dim}). "
-            f"Triton's tl.dot() requires minimum K dimension of 16."
-        )
-
     BH = batch * heads
     q_flat = q_rotated.view(BH, seq_q, head_dim)
     if q_flat.dtype != torch.float32:
@@ -164,7 +158,7 @@ def turboquant_attention_scores(
     if scale != 1.0:
         out *= scale
 
-    return out.reshape(batch, heads, seq_q, seq_k)
+    return out.view(batch, heads, seq_q, seq_k)
 
 
 def turboquant_attention(
