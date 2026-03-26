@@ -1,0 +1,25 @@
+======================================================================
+DENDRITE vs HF TRANSFORMERS: Inference Comparison
+======================================================================
+Model: Qwen/Qwen3-0.6B
+Prompts: 10
+Gen tokens: 20
+
+--- HuggingFace Transformers (Python + PyTorch) ---
+Skipping import of cpp extensions due to incompatible torch version 2.9.0+cu130 for torchao version 0.16.0             Please see https://github.com/pytorch/ao/issues/2919 for more info
+/home/bioinfo/.local/lib/python3.12/site-packages/torch/cuda/__init__.py:283: UserWarning: 
+    Found GPU0 NVIDIA GB10 which is of cuda capability 12.1.
+    Minimum and Maximum cuda capability supported by this version of PyTorch is
+    (8.0) - (12.0)
+    
+  warnings.warn(
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<00:32,  9.60it/s]Loading weights:  67%|██████▋   | 208/311 [00:00<00:00, 1200.24it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 1136.26it/s]
+The tied weights mapping and config for this model specifies to tie model.embed_tokens.weight to lm_head.weight, but both are present in the checkpoints, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning
+  Model VRAM: 1504 MB
+
+  FP16 (no TurboQuant):
+The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+The attention mask is not set and cannot be inferred from input because pad token is same as eos token. As a consequence, you may observe unexpected behavior. Please pass your input's `attention_mask` to obtain reliable results.
+    Avg: 69.2 tok/s, 342ms, 1517MB peak
+
+  TurboQuant 6-bit keys:

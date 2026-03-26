@@ -1,0 +1,178 @@
+{
+  "0.6B": {
+    "2": {
+      "top1_match_rate": 0.133,
+      "logit_cosine": 0.6022,
+      "token_match_rate": 0.033,
+      "first_diverge": 0.2
+    },
+    "3": {
+      "top1_match_rate": 0.133,
+      "logit_cosine": 0.5917,
+      "token_match_rate": 0.027,
+      "first_diverge": 0.1
+    },
+    "4": {
+      "top1_match_rate": 0.533,
+      "logit_cosine": 0.8397,
+      "token_match_rate": 0.197,
+      "first_diverge": 3.3
+    },
+    "5": {
+      "top1_match_rate": 0.8,
+      "logit_cosine": 0.9649,
+      "token_match_rate": 0.387,
+      "first_diverge": 5.7
+    },
+    "6": {
+      "top1_match_rate": 0.8,
+      "logit_cosine": 0.9904,
+      "token_match_rate": 0.57,
+      "first_diverge": 11.3
+    },
+    "7": {
+      "top1_match_rate": 1.0,
+      "logit_cosine": 0.9947,
+      "token_match_rate": 0.583,
+      "first_diverge": 10.6
+    },
+    "8": {
+      "top1_match_rate": 1.0,
+      "logit_cosine": 0.9972,
+      "token_match_rate": 0.687,
+      "first_diverge": 12.5
+    }
+  },
+  "4B": {
+    "2": {
+      "top1_match_rate": 0.733,
+      "logit_cosine": 0.798,
+      "token_match_rate": 0.157,
+      "first_diverge": 2.3
+    },
+    "3": {
+      "top1_match_rate": 0.867,
+      "logit_cosine": 0.9519,
+      "token_match_rate": 0.38,
+      "first_diverge": 5.7
+    },
+    "4": {
+      "top1_match_rate": 1.0,
+      "logit_cosine": 0.9849,
+      "token_match_rate": 0.717,
+      "first_diverge": 12.7
+    },
+    "5": {
+      "top1_match_rate": 1.0,
+      "logit_cosine": 0.9886,
+      "token_match_rate": 0.787,
+      "first_diverge": 15.7
+    },
+    "6": {
+      "top1_match_rate": 1.0,
+      "logit_cosine": 0.9972,
+      "token_match_rate": 0.93,
+      "first_diverge": 17.7
+    },
+    "7": {
+      "top1_match_rate": 1.0,
+      "logit_cosine": 0.9986,
+      "token_match_rate": 0.913,
+      "first_diverge": 18.1
+    },
+    "8": {
+      "top1_match_rate": 1.0,
+      "logit_cosine": 0.9998,
+      "token_match_rate": 1.0,
+      "first_diverge": 20.0
+    }
+  },
+  "14B": {
+    "2": {
+      "top1_match_rate": 0.8,
+      "logit_cosine": 0.9336,
+      "token_match_rate": 0.21,
+      "first_diverge": 3.3
+    },
+    "3": {
+      "top1_match_rate": 0.933,
+      "logit_cosine": 0.9835,
+      "token_match_rate": 0.417,
+      "first_diverge": 5.9
+    },
+    "4": {
+      "top1_match_rate": 0.867,
+      "logit_cosine": 0.9966,
+      "token_match_rate": 0.697,
+      "first_diverge": 12.3
+    },
+    "5": {
+      "top1_match_rate": 0.933,
+      "logit_cosine": 0.9987,
+      "token_match_rate": 0.823,
+      "first_diverge": 15.5
+    },
+    "6": {
+      "top1_match_rate": 1.0,
+      "logit_cosine": 0.9996,
+      "token_match_rate": 0.913,
+      "first_diverge": 18.3
+    },
+    "7": {
+      "top1_match_rate": 1.0,
+      "logit_cosine": 0.9999,
+      "token_match_rate": 0.853,
+      "first_diverge": 17.1
+    },
+    "8": {
+      "top1_match_rate": 0.933,
+      "logit_cosine": 0.9999,
+      "token_match_rate": 0.83,
+      "first_diverge": 15.7
+    }
+  },
+  "32B": {
+    "2": {
+      "top1_match_rate": 0.733,
+      "logit_cosine": 0.9556,
+      "token_match_rate": 0.167,
+      "first_diverge": 3.2
+    },
+    "3": {
+      "top1_match_rate": 0.867,
+      "logit_cosine": 0.98,
+      "token_match_rate": 0.363,
+      "first_diverge": 5.0
+    },
+    "4": {
+      "top1_match_rate": 0.933,
+      "logit_cosine": 0.9902,
+      "token_match_rate": 0.553,
+      "first_diverge": 10.3
+    },
+    "5": {
+      "top1_match_rate": 1.0,
+      "logit_cosine": 0.9974,
+      "token_match_rate": 0.67,
+      "first_diverge": 13.3
+    },
+    "6": {
+      "top1_match_rate": 1.0,
+      "logit_cosine": 0.9989,
+      "token_match_rate": 0.737,
+      "first_diverge": 14.6
+    },
+    "7": {
+      "top1_match_rate": 1.0,
+      "logit_cosine": 0.9991,
+      "token_match_rate": 0.793,
+      "first_diverge": 14.6
+    },
+    "8": {
+      "top1_match_rate": 1.0,
+      "logit_cosine": 0.9992,
+      "token_match_rate": 0.693,
+      "first_diverge": 13.7
+    }
+  }
+}
