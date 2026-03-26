@@ -1,0 +1,1 @@
+experiment_id	num_bits	quantize_values	codebook_iters	use_qjl	qjl_dim	cosine_sim	compression_ratio	throughput	peak_vram	status	notes

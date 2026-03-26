@@ -34,7 +34,7 @@ echo "  Session:  $SESSION_TS"
 echo ""
 
 # Set environment
-export PYTHONPATH="$PROJECT_DIR:$PYTHONPATH"
+export PYTHONPATH="$PROJECT_DIR:${PYTHONPATH:-}"
 export TRITON_PTXAS_PATH="${TRITON_PTXAS_PATH:-/usr/local/cuda/bin/ptxas}"
 
 # Test that infer.py works
