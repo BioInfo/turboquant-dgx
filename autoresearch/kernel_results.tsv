@@ -32,3 +32,17 @@ iteration	optimization	seq_256_ms	seq_1024_ms	seq_4096_ms	status	notes
 30	preload k_norms	0.024	0.026	0.029	REVERT	same, reverted for clarity
 31	transposed k_indices	0.040	0.104	0.501	REVERT	catastrophically worse
 32	fp16 output	0.024	0.026	0.030	REVERT	same speed worse precision
+33	pre-transform cb host v2	0.032	0.033	0.034	REVERT	worse codegen, different kernel hash
+34	BLOCK_SK=256	0.024	0.054	0.038	REVERT	less parallelism hurts medium sizes
+35	CUDA graphs v2	FAIL	FAIL	FAIL	REVERT	Triton kernels incompatible with graph capture
+36	cached codebook	0.019	0.021	0.029	KEEP	cache cb.half(), skip repeated conversion
+37	view+skip contiguous	0.019	0.020	0.026	KEEP	view() over reshape(), skip no-op contiguous
+38	cache output+blocks	0.017	0.018	0.027	KEEP	pre-alloc output buffer, cache block sizes
+39	pre-compute strides	0.016	0.017	0.026	KEEP	inline stride computation, skip .stride() calls
+40	cache grid tuple	0.015	0.016	0.027	KEEP	cache triton.cdiv in grid tuple
+41	merge caches	0.015	0.016	0.027	KEEP	consolidate block/grid/stride into single cache
+42	fp16 k_rotated	0.015	0.015	0.029	REVERT	within noise of baseline
+43	factored cb transform	0.021	0.022	0.030	REVERT	q_sum precompute overhead > savings
+44	fp16 Q from host	0.019	0.021	0.027	REVERT	half() conversion cost > bandwidth savings
+45	BLOCK_D=64+stages=2	0.015	0.018	0.040	REVERT	2 loop iterations worse than single
+46	remove check+view out	0.015	0.016	0.026	KEEP	minor cleanup

@@ -73,7 +73,7 @@ def _turboquant_qk_kernel(
     out_ptrs = (Out_ptr + bh_idx * stride_o_bh
                 + sq_offsets[:, None] * stride_o_sq
                 + sk_offsets[None, :] * stride_o_sk)
-    tl.store(out_ptrs, acc.to(tl.float32), mask=sq_mask[:, None] & sk_mask[None, :])
+    tl.store(out_ptrs, acc.to(tl.float32), mask=sq_mask[:, None] & sk_mask[None, :], eviction_policy="evict_first")
 
 
 _cb_cache = {}
