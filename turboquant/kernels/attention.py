@@ -62,7 +62,7 @@ def _turboquant_qk_kernel(
 
         k_rotated = k_centroids * 2.0 - 1.0
 
-        acc += tl.dot(q_block.to(tl.float16), tl.trans(k_rotated.to(tl.float16))).to(tl.float32)
+        acc += tl.dot(q_block.to(tl.float16), tl.trans(k_rotated)).to(tl.float32)
 
     # Apply key norms
     kn_ptrs = (K_norm_ptr + bh_idx * stride_kn_bh + sk_offsets * stride_kn_sk)
@@ -100,7 +100,7 @@ def turboquant_attention_scores(
 
     q_flat = q_flat.float()
     k_norm_flat = k_norm_flat.float()
-    codebook = codebook.float().contiguous()
+    codebook = codebook.half().contiguous()
 
     out = torch.empty(batch * heads, seq_q, seq_k, device=q_flat.device, dtype=torch.float32)
 
