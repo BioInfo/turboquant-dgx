@@ -1,2 +1,11 @@
 experiment_id	num_bits	quantize_values	codebook_iters	use_qjl	qjl_dim	cosine_sim	compression_ratio	throughput	peak_vram	status	notes
 1	4	True	300	False	64	0.995	1.906	4.0	2302	keep	baseline 4-bit
+2	3	True	300	False	64	0.983	0.975	4.4	2145	keep	3-bit, lower compression than 4-bit
+3	2	True	300	False	64	0.941	3.649	4.4	1842	keep	2-bit, best compression, lower quality
+4	4	False	300	False	64	0.995	0.791	5.8	2463.0	keep	quantize_values=False sweep, 4-bit
+5	3	False	300	False	64	0.983	0.66	6.1	2251.0	keep	quantize_values=False sweep, 3-bit
+6	2	False	300	False	64	0.941	0.878	6.4	2032.0	keep	quantize_values=False sweep, 2-bit
+7	4	True	50	False	64	0.995	1.906	4.2	2302.0	keep	codebook sweep, 4-bit, iters=50
+8	4	True	100	False	64	0.995	1.906	4.1	2302.0	keep	codebook sweep, 4-bit, iters=100
+9	4	True	200	False	64	0.995	1.906	3.9	2302.0	keep	codebook sweep, 4-bit, iters=200
+10	4	True	500	False	64	0.995	1.906	4.1	2302.0	keep	codebook sweep, 4-bit, iters=500

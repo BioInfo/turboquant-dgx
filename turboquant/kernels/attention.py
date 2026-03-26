@@ -29,62 +29,51 @@ def _turboquant_qk_kernel(
 ):
     """Compute Q @ K^T where K is stored as quantized indices.
 
-    V2: Uses direct codebook indexing instead of gather loop.
+    V3: Grid-parallel over sk blocks (no serial loop).
     """
     bh_idx = tl.program_id(0)
     sq_block = tl.program_id(1)
-
-    # Load entire codebook into registers (small: 4-16 entries)
-    cb_offsets = tl.arange(0, num_centroids)
-    codebook = tl.load(CB_ptr + cb_offsets)
+    sk_block = tl.program_id(2)
 
     sq_offsets = sq_block * BLOCK_SQ + tl.arange(0, BLOCK_SQ)
     sq_mask = sq_offsets < seq_q
+    sk_offsets = sk_block * BLOCK_SK + tl.arange(0, BLOCK_SK)
+    sk_mask = sk_offsets < seq_k
 
-    for sk_start in range(0, seq_k, BLOCK_SK):
-        sk_offsets = sk_start + tl.arange(0, BLOCK_SK)
-        sk_mask = sk_offsets < seq_k
+    acc = tl.zeros((BLOCK_SQ, BLOCK_SK), dtype=tl.float32)
 
-        acc = tl.zeros((BLOCK_SQ, BLOCK_SK), dtype=tl.float32)
+    for d_start in range(0, head_dim, BLOCK_D):
+        d_offsets = d_start + tl.arange(0, BLOCK_D)
+        d_mask = d_offsets < head_dim
 
-        for d_start in range(0, head_dim, BLOCK_D):
-            d_offsets = d_start + tl.arange(0, BLOCK_D)
-            d_mask = d_offsets < head_dim
+        q_ptrs = (Q_ptr + bh_idx * stride_q_bh
+                  + sq_offsets[:, None] * stride_q_sq
+                  + d_offsets[None, :] * stride_q_d)
+        q_block = tl.load(q_ptrs, mask=sq_mask[:, None] & d_mask[None, :], other=0.0)
 
-            # Load query block
-            q_ptrs = (Q_ptr + bh_idx * stride_q_bh
-                      + sq_offsets[:, None] * stride_q_sq
-                      + d_offsets[None, :] * stride_q_d)
-            q_block = tl.load(q_ptrs, mask=sq_mask[:, None] & d_mask[None, :], other=0.0)
+        k_idx_ptrs = (K_idx_ptr + bh_idx * stride_k_bh
+                      + sk_offsets[:, None] * stride_k_sk
+                      + d_offsets[None, :] * stride_k_d)
+        k_indices = tl.load(k_idx_ptrs, mask=sk_mask[:, None] & d_mask[None, :], other=0)
 
-            # Load key indices
-            k_idx_ptrs = (K_idx_ptr + bh_idx * stride_k_bh
-                          + sk_offsets[:, None] * stride_k_sk
-                          + d_offsets[None, :] * stride_k_d)
-            k_indices = tl.load(k_idx_ptrs, mask=sk_mask[:, None] & d_mask[None, :], other=0)
+        k_flat = tl.reshape(k_indices, (BLOCK_SK * BLOCK_D,))
+        k_vals_flat = tl.load(CB_ptr + k_flat)
+        k_centroids = tl.reshape(k_vals_flat, (BLOCK_SK, BLOCK_D))
 
-            # V2: Direct codebook lookup via pointer arithmetic
-            # codebook is in registers, index directly
-            # Flatten indices, gather from codebook, reshape
-            k_flat = tl.reshape(k_indices, (BLOCK_SK * BLOCK_D,))
-            # Use the codebook pointer for gather
-            k_vals_flat = tl.load(CB_ptr + k_flat)
-            k_centroids = tl.reshape(k_vals_flat, (BLOCK_SK, BLOCK_D))
+        k_rotated = k_centroids * 2.0 - 1.0
 
-            k_rotated = k_centroids * 2.0 - 1.0
+        acc += tl.dot(q_block.to(tl.float32), tl.trans(k_rotated.to(tl.float32)))
 
-            acc += tl.dot(q_block.to(tl.float32), tl.trans(k_rotated.to(tl.float32)))
+    # Apply key norms
+    kn_ptrs = (K_norm_ptr + bh_idx * stride_kn_bh + sk_offsets * stride_kn_sk)
+    k_norms = tl.load(kn_ptrs, mask=sk_mask, other=1.0)
+    acc = acc * k_norms[None, :]
 
-        # Apply key norms
-        kn_ptrs = (K_norm_ptr + bh_idx * stride_kn_bh + sk_offsets * stride_kn_sk)
-        k_norms = tl.load(kn_ptrs, mask=sk_mask, other=1.0)
-        acc = acc * k_norms[None, :]
-
-        # Store
-        out_ptrs = (Out_ptr + bh_idx * stride_o_bh
-                    + sq_offsets[:, None] * stride_o_sq
-                    + sk_offsets[None, :] * stride_o_sk)
-        tl.store(out_ptrs, acc.to(tl.float32), mask=sq_mask[:, None] & sk_mask[None, :])
+    # Store
+    out_ptrs = (Out_ptr + bh_idx * stride_o_bh
+                + sq_offsets[:, None] * stride_o_sq
+                + sk_offsets[None, :] * stride_o_sk)
+    tl.store(out_ptrs, acc.to(tl.float32), mask=sq_mask[:, None] & sk_mask[None, :])
 
 
 def turboquant_attention_scores(
@@ -126,7 +115,7 @@ def turboquant_attention_scores(
     if NC > num_centroids:
         codebook = torch.nn.functional.pad(codebook, (0, NC - num_centroids))
 
-    grid = (batch * heads, triton.cdiv(seq_q, BLOCK_SQ))
+    grid = (batch * heads, triton.cdiv(seq_q, BLOCK_SQ), triton.cdiv(seq_k, BLOCK_SK))
 
     _turboquant_qk_kernel[grid](
         q_flat, k_idx_flat, k_norm_flat, codebook, out,
