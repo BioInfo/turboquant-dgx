@@ -54,7 +54,7 @@ def _turboquant_qk_kernel(
         k_idx_ptrs = (K_idx_ptr + bh_idx * stride_k_bh
                       + sk_offsets[:, None] * stride_k_sk
                       + d_offsets[None, :] * stride_k_d)
-        k_indices = tl.load(k_idx_ptrs, mask=sk_mask[:, None] & d_mask[None, :], other=0)
+        k_indices = tl.load(k_idx_ptrs, mask=sk_mask[:, None] & d_mask[None, :], other=0, eviction_policy="evict_first")
 
         k_flat = tl.reshape(k_indices, (BLOCK_SK * BLOCK_D,))
         k_vals_flat = tl.load(CB_ptr + k_flat)
