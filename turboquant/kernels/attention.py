@@ -77,6 +77,8 @@ def _turboquant_qk_kernel(
 
 
 _cb_cache = {}
+_out_cache = {}
+_block_cache = {}
 
 
 def turboquant_attention_scores(
@@ -124,14 +126,26 @@ def turboquant_attention_scores(
     else:
         cb, NC = cb
 
-    out = torch.empty(BH, seq_q, seq_k, device=q_flat.device, dtype=torch.float32)
+    # Cache output buffer
+    out_key = (BH, seq_q, seq_k)
+    out = _out_cache.get(out_key)
+    if out is None or out.device != q_flat.device:
+        out = torch.empty(BH, seq_q, seq_k, device=q_flat.device, dtype=torch.float32)
+        _out_cache[out_key] = out
 
-    BLOCK_SQ = min(32, seq_q)
-    BLOCK_SK = min(64, seq_k)
-    BLOCK_D = min(128, head_dim)
-    BLOCK_SQ = max(1, 1 << (BLOCK_SQ - 1).bit_length()) if BLOCK_SQ > 1 else 1
-    BLOCK_SK = max(1, 1 << (BLOCK_SK - 1).bit_length()) if BLOCK_SK > 1 else 1
-    BLOCK_D = max(1, 1 << (BLOCK_D - 1).bit_length()) if BLOCK_D > 1 else 1
+    # Cache block sizes
+    block_key = (seq_q, seq_k, head_dim)
+    cached_blocks = _block_cache.get(block_key)
+    if cached_blocks is None:
+        BLOCK_SQ = min(32, seq_q)
+        BLOCK_SK = min(64, seq_k)
+        BLOCK_D = min(128, head_dim)
+        BLOCK_SQ = max(1, 1 << (BLOCK_SQ - 1).bit_length()) if BLOCK_SQ > 1 else 1
+        BLOCK_SK = max(1, 1 << (BLOCK_SK - 1).bit_length()) if BLOCK_SK > 1 else 1
+        BLOCK_D = max(1, 1 << (BLOCK_D - 1).bit_length()) if BLOCK_D > 1 else 1
+        cached_blocks = (BLOCK_SQ, BLOCK_SK, BLOCK_D)
+        _block_cache[block_key] = cached_blocks
+    BLOCK_SQ, BLOCK_SK, BLOCK_D = cached_blocks
 
     grid = (BH, triton.cdiv(seq_q, BLOCK_SQ), triton.cdiv(seq_k, BLOCK_SK))
 
