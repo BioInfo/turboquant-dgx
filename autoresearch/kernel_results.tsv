@@ -1,0 +1,2 @@
+iteration	optimization	seq_256_ms	seq_1024_ms	seq_4096_ms	status	notes
+0	baseline	0.019	0.047	0.234	OK	original kernel

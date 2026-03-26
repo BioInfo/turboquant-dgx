@@ -117,7 +117,7 @@ def turboquant_attention_scores(
 
     BLOCK_SQ = min(32, seq_q)
     BLOCK_SK = min(32, seq_k)
-    BLOCK_D = min(64, head_dim)
+    BLOCK_D = min(128, head_dim)
     BLOCK_SQ = max(1, 1 << (BLOCK_SQ - 1).bit_length()) if BLOCK_SQ > 1 else 1
     BLOCK_SK = max(1, 1 << (BLOCK_SK - 1).bit_length()) if BLOCK_SK > 1 else 1
     BLOCK_D = max(1, 1 << (BLOCK_D - 1).bit_length()) if BLOCK_D > 1 else 1
