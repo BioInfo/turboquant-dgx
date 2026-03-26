@@ -24,3 +24,20 @@ experiment_id	num_bits	quantize_values	codebook_iters	use_qjl	qjl_dim	cosine_sim
 23	2	False	200	False	64	0.941	0.878	6.2	2032.0	keep	codebook sweep qv=False, 2-bit, iters=200
 24	2	False	500	False	64	0.941	0.878	6.2	2032.0	keep	codebook sweep qv=False, 2-bit, iters=500
 25	4	True	300	True	32	0.995	1.906	4.0	2302.0	keep	QJL sweep, 4-bit, dim=32
+26	4	True	300	True	64	0.995	1.906	4.3	2302.0	keep	QJL sweep, 4-bit, dim=64
+27	4	True	300	True	128	0.995	1.906	4.1	2302.0	keep	QJL sweep, 4-bit, dim=128
+28	3	True	300	True	32	0.983	0.975	4.4	2145.0	keep	QJL sweep, 3-bit, dim=32
+29	3	True	300	True	64	0.983	0.975	4.1	2145.0	keep	QJL sweep, 3-bit, dim=64
+30	3	True	300	True	128	0.983	0.975	4.6	2145.0	keep	QJL sweep, 3-bit, dim=128
+31	2	True	300	True	32	0.941	3.649	4.6	1842.0	keep	QJL sweep, 2-bit, dim=32
+32	2	True	300	True	64	0.941	3.649	4.6	1842.0	keep	QJL sweep, 2-bit, dim=64
+33	2	True	300	True	128	0.941	3.649	4.5	1842.0	keep	QJL sweep, 2-bit, dim=128
+34	2	False	300	True	32	0.941	0.878	6.2	2032.0	keep	QJL qv=False, 2-bit, dim=32
+35	2	False	300	True	128	0.941	0.878	6.3	2032.0	keep	QJL qv=False, 2-bit, dim=128
+36	3	False	300	True	32	0.983	0.66	6.1	2251.0	keep	QJL qv=False, 3-bit, dim=32
+37	3	False	300	True	128	0.983	0.66	6.1	2251.0	keep	QJL qv=False, 3-bit, dim=128
+38	2	True	100	True	64	0.941	3.649	4.5	1842.0	keep	QJL+codebook, 2-bit, iters=100
+39	2	True	500	True	64	0.941	3.649	4.6	1842.0	keep	QJL+codebook, 2-bit, iters=500
+40	3	True	100	True	64	0.983	0.975	4.0	2145.0	keep	QJL+codebook, 3-bit, iters=100
+41	3	True	500	True	64	0.983	0.975	4.3	2145.0	keep	QJL+codebook, 3-bit, iters=500
+42	2	True	500	True	128	0.941	3.649	4.6	1842.0	keep	best 2-bit candidate: max iters + QJL 128

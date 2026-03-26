@@ -35,9 +35,9 @@ def _turboquant_qk_kernel(
     sq_block = tl.program_id(1)
     sk_block = tl.program_id(2)
 
-    sq_offsets = sq_block * BLOCK_SQ + tl.arange(0, BLOCK_SQ)
+    sq_offsets = tl.multiple_of(sq_block * BLOCK_SQ + tl.arange(0, BLOCK_SQ), BLOCK_SQ)
     sq_mask = sq_offsets < seq_q
-    sk_offsets = sk_block * BLOCK_SK + tl.arange(0, BLOCK_SK)
+    sk_offsets = tl.multiple_of(sk_block * BLOCK_SK + tl.arange(0, BLOCK_SK), BLOCK_SK)
     sk_mask = sk_offsets < seq_k
 
     acc = tl.zeros((BLOCK_SQ, BLOCK_SK), dtype=tl.float32)
