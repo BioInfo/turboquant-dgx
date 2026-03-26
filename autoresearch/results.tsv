@@ -41,3 +41,15 @@ experiment_id	num_bits	quantize_values	codebook_iters	use_qjl	qjl_dim	cosine_sim
 40	3	True	100	True	64	0.983	0.975	4.0	2145.0	keep	QJL+codebook, 3-bit, iters=100
 41	3	True	500	True	64	0.983	0.975	4.3	2145.0	keep	QJL+codebook, 3-bit, iters=500
 42	2	True	500	True	128	0.941	3.649	4.6	1842.0	keep	best 2-bit candidate: max iters + QJL 128
+43	3	True	500	True	128	0.983	0.975	4.6	2145.0	keep	best 3-bit candidate: max iters + QJL 128
+44	4	True	500	True	128	0.995	1.906	4.0	2302.0	keep	best 4-bit candidate: max iters + QJL 128
+45	2	False	500	True	128	0.941	0.878	6.0	2032.0	keep	2-bit qv=False max iters + QJL 128
+46	3	False	500	True	128	0.983	0.66	5.9	2251.0	keep	3-bit qv=False max iters + QJL 128
+47	2	True	50	True	128	0.941	3.649	4.5	1842.0	keep	2-bit min iters + QJL 128 (fast+corrected)
+48	3	True	50	True	128	0.983	0.975	4.2	2145.0	keep	3-bit min iters + QJL 128
+49	4	True	50	True	32	0.995	1.906	4.0	2302.0	keep	4-bit min iters + QJL 32
+50	2	False	50	True	64	0.941	0.878	6.3	2032.0	keep	2-bit qv=F min iters QJL 64
+51	3	False	100	True	64	0.983	0.66	6.1	2251.0	keep	3-bit qv=F cb=100 QJL 64
+52	4	False	100	True	64	0.995	0.791	5.6	2463.0	keep	4-bit qv=F cb=100 QJL 64
+53	3	False	500	False	64	0.983	0.66	6.1	2251.0	keep	3-bit qv=F cb=500 no QJL
+54	3	False	100	False	64	0.983	0.66	6.2	2251.0	keep	3-bit qv=F cb=100 no QJL
