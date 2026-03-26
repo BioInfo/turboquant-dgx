@@ -98,9 +98,19 @@ def turboquant_attention_scores(
         )
 
     BH = batch * heads
-    q_flat = q_rotated.reshape(BH, seq_q, head_dim).contiguous().float()
-    k_idx_flat = k_indices.reshape(BH, seq_k, head_dim).contiguous()
-    k_norm_flat = k_norms.reshape(BH, seq_k).contiguous().float()
+    q_flat = q_rotated.view(BH, seq_q, head_dim)
+    if q_flat.dtype != torch.float32:
+        q_flat = q_flat.float()
+    if not q_flat.is_contiguous():
+        q_flat = q_flat.contiguous()
+    k_idx_flat = k_indices.view(BH, seq_k, head_dim)
+    if not k_idx_flat.is_contiguous():
+        k_idx_flat = k_idx_flat.contiguous()
+    k_norm_flat = k_norms.view(BH, seq_k)
+    if k_norm_flat.dtype != torch.float32:
+        k_norm_flat = k_norm_flat.float()
+    if not k_norm_flat.is_contiguous():
+        k_norm_flat = k_norm_flat.contiguous()
 
     # Cache codebook conversion
     cb_key = codebook.data_ptr()
