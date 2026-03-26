@@ -1,0 +1,84 @@
+{
+  "hf_context_scaling": [
+    {
+      "ctx": 16,
+      "fp16_tps": 15.3,
+      "tq6_tps": 32.9,
+      "fp16_vram": 1517,
+      "tq6_vram": 1524
+    },
+    {
+      "ctx": 64,
+      "fp16_tps": 51.4,
+      "tq6_tps": 42.5,
+      "fp16_vram": 1522,
+      "tq6_vram": 1554
+    },
+    {
+      "ctx": 256,
+      "fp16_tps": 64.5,
+      "tq6_tps": 30.8,
+      "fp16_vram": 1549,
+      "tq6_vram": 1677
+    },
+    {
+      "ctx": 512,
+      "fp16_tps": 61.7,
+      "tq6_tps": 27.6,
+      "fp16_vram": 1604,
+      "tq6_vram": 1840
+    },
+    {
+      "ctx": 1024,
+      "fp16_tps": 54.7,
+      "tq6_tps": 18.3,
+      "fp16_vram": 1658,
+      "tq6_vram": 2168
+    },
+    {
+      "ctx": 2048,
+      "fp16_tps": 46.4,
+      "tq6_tps": 15.3,
+      "fp16_vram": 1727,
+      "tq6_vram": 2477
+    }
+  ],
+  "dendrite_context_scaling": [
+    {
+      "ctx": 16,
+      "tps": 51.1,
+      "prefill_ms": 12.6,
+      "decode_ms": 195.6
+    },
+    {
+      "ctx": 64,
+      "tps": 50.6,
+      "prefill_ms": 42.8,
+      "decode_ms": 197.5
+    },
+    {
+      "ctx": 256,
+      "tps": 46.7,
+      "prefill_ms": 34.9,
+      "decode_ms": 213.9
+    },
+    {
+      "ctx": 512,
+      "tps": 42.2,
+      "prefill_ms": 71.0,
+      "decode_ms": 236.9
+    },
+    {
+      "ctx": 1024,
+      "tps": 36.4,
+      "prefill_ms": 212.0,
+      "decode_ms": 274.6
+    },
+    {
+      "ctx": 2048,
+      "tps": 26.7,
+      "prefill_ms": 660.9,
+      "decode_ms": 374.6
+    }
+  ]
+}
