@@ -283,5 +283,5 @@ All measurements on NVIDIA DGX Spark GB10 (Blackwell, 128GB VRAM):
 
 ---
 
-**Test Suite Location:** `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/tests/test_phase2_audit.py`
+**Test Suite Location:** `~/turboquant-dgx/tests/test_phase2_audit.py`
 **Run All Tests:** `TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas pytest tests/test_phase2_audit.py -v`

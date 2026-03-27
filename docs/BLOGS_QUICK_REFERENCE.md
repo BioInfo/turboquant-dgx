@@ -121,7 +121,7 @@ AIXplore mentions:
 - Same metrics (see table above) ✅
 ```
 
-**Action:** Confirm against `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/results/`
+**Action:** Confirm against `~/turboquant-dgx/results/`
 
 ---
 
@@ -180,8 +180,8 @@ AIXplore mentions:
 ## Support Files
 
 **If you need to:**
-- Understand the full publication process → `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/docs/BLOG_PUBLICATION_CHECKLIST.md`
-- See the complete delivery summary → `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/docs/BLOG_DELIVERY_SUMMARY.md`
+- Understand the full publication process → `~/turboquant-dgx/docs/BLOG_PUBLICATION_CHECKLIST.md`
+- See the complete delivery summary → `~/turboquant-dgx/docs/BLOG_DELIVERY_SUMMARY.md`
 - Get an index of both posts → `/Users/bioinfo/vaults/obsidian/Blog/2026/03/turboquant-narrative/INDEX.md`
 
 ---

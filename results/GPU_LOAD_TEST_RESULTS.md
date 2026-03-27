@@ -3,7 +3,7 @@
 **Date:** 2026-03-25
 **Platform:** NVIDIA GB10 Blackwell (128.5 GB VRAM)
 **CUDA:** 12.1 capable
-**Test File:** `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/tests/test_load.py`
+**Test File:** `~/turboquant-dgx/tests/test_load.py`
 
 ---
 
@@ -299,7 +299,7 @@ Peak VRAM:                    1.22 GB
 
 ```bash
 export TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas
-cd /home/bioinfo/workspace/experiments/active/turboquant-qwen3
+cd ~/turboquant-dgx
 ```
 
 ### Run as Standalone Script
@@ -376,8 +376,8 @@ pytest tests/test_load.py::TestGPULoad::test_02_triton_kernel_scaling -v
 ## References
 
 - TurboQuant Paper: https://arxiv.org/abs/2406.02553 (ICLR 2026)
-- Phase 2 Implementation: `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/turboquant/`
-- Test File: `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/tests/test_load.py`
+- Phase 2 Implementation: `~/turboquant-dgx/turboquant/`
+- Test File: `~/turboquant-dgx/tests/test_load.py`
 - GB10 Documentation: NVIDIA DGX Spark specifications
 
 ---

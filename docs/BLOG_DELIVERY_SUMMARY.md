@@ -68,7 +68,7 @@
 - ✅ Callouts for warnings and tips
 - ✅ Code blocks with syntax highlighting
 - ✅ Comparison tables
-- ✅ Path sanitization (no `/home/bioinfo/`)
+- ✅ Path sanitization (no `~/`)
 
 **Key Metrics:**
 - Same factual base as Run Data Run (verified consistency)
@@ -115,7 +115,7 @@
 
 #### Publication Checklist
 
-**File:** `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/docs/BLOG_PUBLICATION_CHECKLIST.md`
+**File:** `~/turboquant-dgx/docs/BLOG_PUBLICATION_CHECKLIST.md`
 
 - Step-by-step validation (fact verification, writing quality, link validation)
 - Social media quality checks
@@ -231,7 +231,7 @@ All metrics verified between posts:
 ### Publication Support
 
 ```
-/home/bioinfo/workspace/experiments/active/turboquant-qwen3/docs/
+~/turboquant-dgx/docs/
 ├── BLOG_PUBLICATION_CHECKLIST.md      # Pre-publication validation
 ├── BLOG_DELIVERY_SUMMARY.md           # This file
 └── (BLOG_OUTLINE.md)                  # Original technical outline
@@ -244,7 +244,7 @@ All metrics verified between posts:
 ### Immediate (Before Publication)
 
 1. **Verify metrics** against actual experiment results
-   - Check `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/results/` for benchmark data
+   - Check `~/turboquant-dgx/results/` for benchmark data
    - Confirm all numbers in CLAUDE.md match experiment logs
 
 2. **Verify external links**
@@ -276,7 +276,7 @@ All metrics verified between posts:
 1. Track metrics (impressions, clicks, opens)
 2. Respond to comments and engagement
 3. Cross-promote (retweets, shares)
-4. Update `/home/bioinfo/docs/BLOG_IDEAS.md` with publish date and status
+4. Update `~/docs/BLOG_IDEAS.md` with publish date and status
 5. Archive session logs in `~/docs/sessions/`
 
 ---

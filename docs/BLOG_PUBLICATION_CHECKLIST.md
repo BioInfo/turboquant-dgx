@@ -24,7 +24,7 @@
 
 **Metrics to verify against experiment:**
 
-From `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/CLAUDE.md`:
+From `~/turboquant-dgx/CLAUDE.md`:
 
 ```
 | Metric | Expected | Run Data Run | AIXplore | ✅ |
@@ -40,8 +40,8 @@ From `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/CLAUDE.md`:
 **Action:** Verify against actual experiment results logs.
 
 **Files to check:**
-- `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/results/` - Benchmark outputs
-- `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/docs/audits/` - Validation reports
+- `~/turboquant-dgx/results/` - Benchmark outputs
+- `~/turboquant-dgx/docs/audits/` - Validation reports
 
 **Decision:** If metrics differ from CLAUDE.md, update drafts to match ground truth. Do NOT publish with unverified numbers.
 

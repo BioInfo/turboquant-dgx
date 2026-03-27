@@ -18,7 +18,7 @@
 - Estimated 5-7 hours to fix and re-audit
 - All findings have verified test cases or code locations
 
-**Action:** Review `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/SECURITY_AUDIT_COMPLETE.md`
+**Action:** Review `~/turboquant-dgx/SECURITY_AUDIT_COMPLETE.md`
 
 ### For Developers (Fixing the Issues)
 All vulnerabilities have specific file:line references and code patches.
@@ -104,7 +104,7 @@ All CRITICAL vulnerabilities have verified test cases in `tests/test_adversarial
 
 ```bash
 # Run the adversarial test suite
-cd /home/bioinfo/workspace/experiments/active/turboquant-qwen3
+cd ~/turboquant-dgx
 TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas pytest tests/test_adversarial.py -v
 
 # Test specific issues:

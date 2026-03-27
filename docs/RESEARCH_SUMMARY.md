@@ -327,10 +327,10 @@ Ready for production deployment on GB10 with noted limitations.
 ## References
 
 ### Code Locations
-- **Core library:** `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/turboquant/`
+- **Core library:** `~/turboquant-dgx/turboquant/`
 - **Rust integration:** Dendrite crate
-- **Tests:** `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/tests/`
-- **Benchmarks:** `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/benchmarks/`
+- **Tests:** `~/turboquant-dgx/tests/`
+- **Benchmarks:** `~/turboquant-dgx/benchmarks/`
 
 ### Documentation
 - **CLAUDE.md:** Experiment overview and quick start

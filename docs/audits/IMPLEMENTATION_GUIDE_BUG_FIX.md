@@ -249,9 +249,9 @@ TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas \
 
 ## References
 
-- Audit Report: `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/AUDIT_REPORT_PHASE2.md`
-- Test Suite: `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/tests/test_phase2_audit.py`
-- QJL Implementation: `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/turboquant/qjl.py`
+- Audit Report: `~/turboquant-dgx/AUDIT_REPORT_PHASE2.md`
+- Test Suite: `~/turboquant-dgx/tests/test_phase2_audit.py`
+- QJL Implementation: `~/turboquant-dgx/turboquant/qjl.py`
 
 ---
 

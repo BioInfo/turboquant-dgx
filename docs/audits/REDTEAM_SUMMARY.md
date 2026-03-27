@@ -174,7 +174,7 @@ The manual loop is O(num_centroids):
 ## Test Execution
 
 ```bash
-cd /home/bioinfo/workspace/experiments/active/turboquant-qwen3
+cd ~/turboquant-dgx
 TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas pytest tests/test_kernel_redteam.py -v
 
 # Result: 24 passed in 2.1s

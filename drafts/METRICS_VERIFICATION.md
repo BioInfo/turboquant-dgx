@@ -8,7 +8,7 @@
 
 ## Dendrite Inference Results
 
-**Source:** `/home/bioinfo/apps/dendrite/crates/dendrite-core/examples/turboquant_inference.rs` (lines 75-88, 191)
+**Source:** `~/dendrite/crates/dendrite-core/examples/turboquant_inference.rs` (lines 75-88, 191)
 
 | Metric | Value | Location |
 |--------|-------|----------|
@@ -20,7 +20,7 @@
 
 ## KV Cache Memory Scaling (Qwen3-32B)
 
-**Source:** `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/results/benchmarks/context-scaling-safe.json`
+**Source:** `~/turboquant-dgx/results/benchmarks/context-scaling-safe.json`
 
 | Context | FP16 KV | TurboQuant 4-bit | Compression |
 |---------|---------|-----------------|------------|
@@ -44,7 +44,7 @@
 
 ## Quality Metrics
 
-**Source:** `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/autoresearch/results.tsv`
+**Source:** `~/turboquant-dgx/autoresearch/results.tsv`
 
 | Metric | Value | Source Row |
 |--------|-------|-----------|
@@ -64,7 +64,7 @@
 
 ## Testing & Validation
 
-**Source:** `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/results/GPU_LOAD_TEST_RESULTS.md`
+**Source:** `~/turboquant-dgx/results/GPU_LOAD_TEST_RESULTS.md`
 
 | Metric | Value | Details |
 |--------|-------|---------|
@@ -85,7 +85,7 @@
 
 ## AutoKernel Optimization Results
 
-**Source:** `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/autoresearch/kernel_results.tsv`
+**Source:** `~/turboquant-dgx/autoresearch/kernel_results.tsv`
 
 | Iteration | Optimization | seq_256_ms | seq_1024_ms | seq_4096_ms | Status |
 |-----------|--------------|-----------|------------|------------|--------|
@@ -101,7 +101,7 @@
 
 ## Autoresearch Parameter Sweep Results
 
-**Source:** `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/autoresearch/results.tsv`
+**Source:** `~/turboquant-dgx/autoresearch/results.tsv`
 
 **Key finding: Codebook iterations don't matter**
 

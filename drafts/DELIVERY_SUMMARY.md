@@ -146,7 +146,7 @@ After publishing AIXplore, update:
 ## File Locations
 
 ```
-/home/bioinfo/workspace/experiments/active/turboquant-qwen3/drafts/
+~/turboquant-dgx/drafts/
 ├── SUBSTACK_DRAFT.md              # Run Data Run narrative (1,850 words)
 ├── AIXPLORE_DRAFT.md              # AIXplore technical (3,800 words)
 ├── METRICS_VERIFICATION.md        # Every number verified with sources
@@ -253,7 +253,7 @@ After publishing AIXplore, update:
 
 ## Contact for Questions
 
-**Experiment location:** `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/`
+**Experiment location:** `~/turboquant-dgx/`
 
 **Key files:**
 - Experiment progress: `PROGRESS.md`

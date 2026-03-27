@@ -707,7 +707,7 @@ FastAPI Server (uvicorn)
 
 ```bash
 # Run adversarial tests
-cd /home/bioinfo/workspace/experiments/active/turboquant-qwen3
+cd ~/turboquant-dgx
 TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas pytest tests/test_adversarial.py -v
 
 # Run security-specific tests

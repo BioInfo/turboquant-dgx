@@ -35,7 +35,7 @@ def run_experiment(exp_id, num_bits, quantize_values, codebook_iterations, use_q
 
     env = os.environ.copy()
     env["TRITON_PTXAS_PATH"] = "/usr/local/cuda/bin/ptxas"
-    env["PYTHONPATH"] = "/home/bioinfo/workspace/experiments/active/turboquant-qwen3"
+    env["PYTHONPATH"] = "~/turboquant-dgx"
 
     try:
         result = subprocess.run(

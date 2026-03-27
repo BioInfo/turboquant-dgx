@@ -9,21 +9,21 @@
 ## Quick Navigation
 
 ### For Decision Makers
-Start here: `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/AUDIT_REPORT_PHASE2.md`
+Start here: `~/turboquant-dgx/AUDIT_REPORT_PHASE2.md`
 - Executive summary
 - Key findings (1 critical, 3 warnings)
 - Production timeline (2.5 hours to fix)
 - Confidence level: HIGH
 
 ### For Developers (Implementing the Fix)
-Start here: `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/IMPLEMENTATION_GUIDE_BUG_FIX.md`
+Start here: `~/turboquant-dgx/IMPLEMENTATION_GUIDE_BUG_FIX.md`
 - Step-by-step fix implementation (2 options provided)
 - Verification test cases
 - Regression testing procedure
 - Timeline: 1 hour
 
 ### For QA/Testing
-Start here: `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/tests/test_phase2_audit.py`
+Start here: `~/turboquant-dgx/tests/test_phase2_audit.py`
 - 21 comprehensive unit tests
 - 8 adversarial scenarios
 - All passing (demonstrates bug through one test case)
@@ -181,7 +181,7 @@ The zero-residual case should produce the SMALLEST correction, but produces LARG
 
 ### Run All Tests
 ```bash
-cd /home/bioinfo/workspace/experiments/active/turboquant-qwen3
+cd ~/turboquant-dgx
 TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas \
   pytest tests/test_phase2_audit.py -v
 ```
@@ -277,7 +277,7 @@ The Triton kernel is robust, integration is seamless, and all edge cases are han
 ## Document Index
 
 ```
-/home/bioinfo/workspace/experiments/active/turboquant-qwen3/
+~/turboquant-dgx/
 ├── PHASE2_AUDIT_INDEX.md              ← You are here
 ├── AUDIT_REPORT_PHASE2.md             ← Full findings
 ├── IMPLEMENTATION_GUIDE_BUG_FIX.md    ← How to fix

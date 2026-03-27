@@ -272,7 +272,7 @@ def turboquant_attention_scores(...):
 ## Test Execution
 
 ```bash
-cd /home/bioinfo/workspace/experiments/active/turboquant-qwen3
+cd ~/turboquant-dgx
 TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas pytest tests/test_kernel_redteam.py -v
 
 # Results: 3 failed, 21 passed

@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-03-26
 **Status:** Final drafts complete, metrics verified, ready for publication
-**Location:** `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/drafts/`
+**Location:** `~/turboquant-dgx/drafts/`
 
 ---
 
@@ -209,7 +209,7 @@ This is what shipping things looks like. The story isn't "we got it right the fi
 
 ## Contact & Questions
 
-**Experiment:** `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/`
+**Experiment:** `~/turboquant-dgx/`
 **PROGRESS:** `PROGRESS.md`
 **Results:** `results/`
 **Tests:** `tests/`

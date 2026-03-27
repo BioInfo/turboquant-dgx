@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Model weights and large files
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.gguf
+models/
+checkpoints/
+
+# Results and logs (regeneratable)
+results/benchmarks/*.json
+*.log
+indexing.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code internal
+CLAUDE.md
+PROGRESS.md
+drafts/
+
+# HuggingFace cache
+.cache/

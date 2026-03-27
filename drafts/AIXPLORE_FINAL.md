@@ -574,7 +574,7 @@ All code is available in the experiment directory with full tests and benchmarks
 ### Quick Start
 
 ```bash
-cd /home/bioinfo/workspace/experiments/active/turboquant-qwen3
+cd ~/turboquant-dgx
 
 # Run all 418 tests
 TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas PYTHONPATH=. pytest tests/ -v
@@ -686,7 +686,7 @@ The 1,000 experiments and comprehensive model-size testing taught us that shippi
 
 ---
 
-**Code:** /home/bioinfo/workspace/experiments/active/turboquant-qwen3/
+**Code:** ~/turboquant-dgx/
 **Paper:** TurboQuant (ICLR 2026), Google
 **Experiments:** ~1,000 (model-size curve, parameter sweep, kernel tuning, validation)
 **Models tested:** Qwen3-0.6B, 4B, 14B, 32B; Mistral-7B

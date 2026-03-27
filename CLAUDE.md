@@ -18,7 +18,7 @@ tokens on the same hardware.
 
 ```bash
 # Run all tests (140 passing)
-cd /home/bioinfo/workspace/experiments/active/turboquant-qwen3
+cd ~/turboquant-dgx
 TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas PYTHONPATH=. pytest tests/ -v
 
 # Start server

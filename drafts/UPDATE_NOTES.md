@@ -10,7 +10,7 @@
 
 ### 1. Dendrite Inference Results
 **New:** 51.2 tok/s end-to-end throughput with TurboQuant 4-bit pages
-**Source:** `/home/bioinfo/apps/dendrite/crates/dendrite-core/examples/turboquant_inference.rs` (line 191)
+**Source:** `~/dendrite/crates/dendrite-core/examples/turboquant_inference.rs` (line 191)
 **Impact:** Demonstrates production viability on GPU
 
 ### 2. KV Cache Compression Details
@@ -156,7 +156,7 @@ These elements were verified as correct and compelling from the start.
 
 For each major metric:
 
-1. **Locate source file** in `/home/bioinfo/workspace/experiments/active/turboquant-qwen3/`
+1. **Locate source file** in `~/turboquant-dgx/`
 2. **Extract exact value** (with line number if applicable)
 3. **Cross-reference** with other files
 4. **Verify math** if derived (e.g., 85.9 / 3.88 = 22.1 ≈ 21.5 GB)
