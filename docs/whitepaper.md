@@ -1,7 +1,7 @@
 # Model Size Determines Safe KV Cache Quantization Depth: An Empirical Study of TurboQuant Across Approximately 1,000 Experiments
 
 **Justin Johnson**
-J&S Group, LLC / AstraZeneca
+J&S Group, LLC
 
 ---
 
