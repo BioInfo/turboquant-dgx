@@ -337,7 +337,6 @@ Ready for production deployment on GB10 with noted limitations.
 - **PROGRESS.md:** Timeline and phase completion
 - **GPU_LOAD_TEST_RESULTS.md:** Detailed phase 2 benchmarks
 - **REDTEAM_SUMMARY.md:** 24 adversarial tests, findings
-- **BLOG_DELIVERY_SUMMARY.md:** Content strategy and metrics
 
 ### Original Paper
 - **TurboQuant (ICLR 2026):** KV cache quantization via rotation + Lloyd-Max codebook

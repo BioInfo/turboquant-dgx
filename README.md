@@ -1,6 +1,6 @@
 # TurboQuant-DGX
 
-Implementation of [TurboQuant (ICLR 2026)](https://arxiv.org/) for KV cache quantization on NVIDIA DGX Spark GB10.
+Implementation of [TurboQuant (ICLR 2026)](https://arxiv.org/abs/2504.19874) for KV cache quantization on NVIDIA DGX Spark GB10.
 
 ## What This Does
 
