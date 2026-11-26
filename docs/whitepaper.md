@@ -701,7 +701,7 @@ Key insight: grid-parallel codebook (iteration 20) provided the highest absolute
 
 ---
 
-**Corresponding Author:** Justin Johnson (justin@jsgroup.llc)
+**Corresponding Author:** Justin Johnson (justin@jandsgroupllc.com)
 
 **Code Availability:** Full implementation, experiments, and kernel code available at: (to be made public upon acceptance)
 
