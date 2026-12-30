@@ -156,7 +156,7 @@ tests/test_load.py::TestGPULoad::test_06_qjl_at_scale PASSED
 ================================================================================
 
 Standalone Script:
-  cd /home/bioinfo/workspace/experiments/active/turboquant-qwen3
+  cd turboquant-dgx
   PYTHONPATH=.:$PYTHONPATH \
   TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas \
   python3 tests/test_load.py

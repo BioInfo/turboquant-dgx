@@ -118,3 +118,60 @@ class TestTurboQuantCache:
             k_orig.reshape(-1, 128), k_out.reshape(-1, 128), dim=-1
         )
         assert cos_sim.mean().item() > 0.75, f"Key quality too low: {cos_sim.mean():.4f}"
+
+    def test_memory_usage_ratio_counts_packed_bits(self):
+        """4-bit and 2-bit keys are packed, so the ratio is against fp16 vectors, not bytes."""
+        for num_bits, packed_bytes in [(4, 64), (2, 32), (3, 128)]:
+            cache = TurboQuantCache(num_bits=num_bits)
+            k = torch.randn(1, 4, 32, 128, dtype=torch.float16)
+            cache.update(k, k, layer_idx=0)
+
+            usage = cache.memory_usage()
+            assert usage["fp16_key_equivalent_bytes"] == k.numel() * 2
+            assert usage["compression_ratio"] == pytest.approx(256 / (packed_bytes + 2))
+
+    def test_seed_makes_output_reproducible(self):
+        k = torch.randn(1, 4, 8, 128)
+        outs = [
+            TurboQuantCache(num_bits=2, seed=7).update(k, k, layer_idx=0)[0]
+            for _ in range(2)
+        ]
+        assert torch.equal(outs[0], outs[1])
+
+    def test_reorder_moves_quantized_values(self):
+        """Beam search must move quantized values along with their keys."""
+        cache = TurboQuantCache(num_bits=4, quantize_values=True)
+        cache.update(torch.randn(3, 2, 4, 128), torch.randn(3, 2, 4, 128), layer_idx=0)
+        layer = cache.layers[0]
+        idx, norms = layer._val_indices.clone(), layer._val_norms.clone()
+
+        order = torch.tensor([2, 0, 1])
+        cache.reorder_cache(order)
+        assert torch.equal(layer._val_indices, idx[order])
+        assert torch.equal(layer._val_norms, norms[order])
+
+    def test_mask_sizes_accept_length_or_positions(self):
+        """transformers 5.4 changed this argument from a position tensor to a length."""
+        cache = TurboQuantCache(num_bits=4)
+        assert cache.get_mask_sizes(3, 0) == (3, 0)
+        k = torch.randn(1, 2, 5, 128)
+        cache.update(k, k, layer_idx=0)
+        assert cache.get_mask_sizes(3, 0) == (8, 0)
+        assert cache.get_mask_sizes(torch.arange(3), 0) == (8, 0)
+
+    def test_generate_with_a_tiny_random_model(self):
+        """model.generate() runs on CPU with the installed transformers."""
+        from transformers import Qwen3Config, Qwen3ForCausalLM
+
+        model = Qwen3ForCausalLM(Qwen3Config(
+            vocab_size=64, hidden_size=32, intermediate_size=32, num_hidden_layers=2,
+            num_attention_heads=2, num_key_value_heads=2, head_dim=16,
+            bos_token_id=None, eos_token_id=None, pad_token_id=0,
+        )).eval()
+        cache = TurboQuantCache(num_bits=4)
+        out = model.generate(
+            torch.tensor([[1, 2, 3, 4]]), max_new_tokens=4,
+            past_key_values=cache, use_cache=True, do_sample=False,
+        )
+        assert out.shape == (1, 8)
+        assert cache.get_seq_length() == 7

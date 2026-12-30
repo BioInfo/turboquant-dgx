@@ -10,6 +10,7 @@ import sys
 
 INFER_PY = os.path.join(os.path.dirname(__file__), "infer.py")
 RESULTS_TSV = os.path.join(os.path.dirname(__file__), "results.tsv")
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 def count_experiments():
     with open(RESULTS_TSV) as f:
@@ -35,7 +36,7 @@ def run_experiment(exp_id, num_bits, quantize_values, codebook_iterations, use_q
 
     env = os.environ.copy()
     env["TRITON_PTXAS_PATH"] = "/usr/local/cuda/bin/ptxas"
-    env["PYTHONPATH"] = "~/turboquant-dgx"
+    env["PYTHONPATH"] = PROJECT_ROOT
 
     try:
         result = subprocess.run(

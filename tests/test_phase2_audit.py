@@ -29,6 +29,8 @@ pytestmark = pytest.mark.skipif(
     not torch.cuda.is_available(), reason="CUDA not available"
 )
 
+pytest.importorskip("triton")
+
 from turboquant.kernels.attention import turboquant_attention_scores, turboquant_attention
 from turboquant.codebook import get_codebook
 from turboquant.polarquant import PolarQuant, random_rotation_matrix

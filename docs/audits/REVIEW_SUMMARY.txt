@@ -120,7 +120,7 @@ Short-term (Before Phase 2 - Triton kernels):
 
 Documentation:
   [ ] Document dtype requirements in README
-  [ ] Document known limitations in CLAUDE.md
+  [ ] Document known limitations in README
   [ ] Add test results to EXPERIMENTS.md
 
 ================================================================================
@@ -128,16 +128,13 @@ EVIDENCE LOCATIONS
 ================================================================================
 
 Adversarial Test Suite:
-  /home/bioinfo/workspace/experiments/active/turboquant-qwen3/tests/test_adversarial.py
+  tests/test_adversarial.py
 
 Detailed Bug Analysis:
-  /home/bioinfo/workspace/experiments/active/turboquant-qwen3/ADVERSARIAL_REVIEW.md
+  docs/audits/ADVERSARIAL_REVIEW.md
 
 Code Fixes (ready to apply):
-  /home/bioinfo/workspace/experiments/active/turboquant-qwen3/ADVERSARIAL_REVIEW_FIXES.md
-
-Memory:
-  /home/bioinfo/.claude/agent-memory/code-reviewer/turboquant-review-2026-03.md
+  docs/audits/ADVERSARIAL_REVIEW_FIXES.md
 
 ================================================================================
 CONFIDENCE LEVELS
@@ -181,7 +178,7 @@ For detailed analysis of each bug, see:
   3. tests/test_adversarial.py - Runnable test cases
 
 To verify fixes:
-  cd /home/bioinfo/workspace/experiments/active/turboquant-qwen3
+  cd turboquant-dgx
   python3 -m pytest tests/test_adversarial.py -v --tb=short
 
 Expected result after fixes: All 38 tests pass

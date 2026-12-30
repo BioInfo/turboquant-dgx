@@ -248,7 +248,7 @@ Codebook optimized for Beta(63.5, 63.5) (paper assumption). Actual data distribu
 | **Mar 26** | **Autoresearch** | 113 experiments (bit widths, codebook iters, QJL, contexts) |
 | **Mar 26** | **AutoKernel** | 51 iterations, 8.4x speedup, 0.999998 correctness |
 | **Mar 26** | **Context Scaling Benchmarks** | GPU inference at 16 to 2048 context, throughput vs context |
-| **Mar 26** | **Summary & Documentation** | This document, blog posts, audit reports |
+| **Mar 26** | **Summary & Documentation** | This document, audit reports |
 
 ---
 
@@ -327,14 +327,13 @@ Ready for production deployment on GB10 with noted limitations.
 ## References
 
 ### Code Locations
-- **Core library:** `~/turboquant-dgx/turboquant/`
+- **Core library:** `turboquant/`
 - **Rust integration:** Dendrite crate
-- **Tests:** `~/turboquant-dgx/tests/`
-- **Benchmarks:** `~/turboquant-dgx/benchmarks/`
+- **Tests:** `tests/`
+- **Benchmarks:** `benchmarks/`
 
 ### Documentation
-- **CLAUDE.md:** Experiment overview and quick start
-- **PROGRESS.md:** Timeline and phase completion
+- **README.md:** Overview and quick start
 - **GPU_LOAD_TEST_RESULTS.md:** Detailed phase 2 benchmarks
 - **REDTEAM_SUMMARY.md:** 24 adversarial tests, findings
 
@@ -344,17 +343,10 @@ Ready for production deployment on GB10 with noted limitations.
 
 ---
 
-**Document prepared by:** Claude Code (Autonomous Agent)
-**Date:** March 26, 2026
-**Status:** Final - Ready for review and publication
+## 4-bit hurts output on Qwen3-0.6B (March 26)
 
----
-
-## CRITICAL FINDING: Quality Degradation (March 26, late)
-
-The most important finding came last. While the algorithm produces 0.995 cosine
-similarity on individual KV vectors, end-to-end text generation quality degrades
-significantly on Qwen3-0.6B:
+The algorithm gives 0.995 cosine similarity on individual KV vectors, but the text
+that Qwen3-0.6B generates gets a lot worse:
 
 ### Test: "What is the capital of France?"
 
@@ -389,12 +381,3 @@ significantly on Qwen3-0.6B:
 - Full K+V quantization gives 3.88x but degrades generation
 - The paper's "zero accuracy loss" claim may require their custom kernel path
 - Larger models need testing to confirm whether they're more robust
-- This is the honest story for the blog: the math works, the engineering has gaps
-
-### What This Means for the Blog
-
-The compelling angle is NOT "we matched the paper's numbers." It's:
-"We built TurboQuant from scratch, rigorously tested it, and discovered that
-the gap between algorithm accuracy metrics and real generation quality is the
-hardest part of KV cache quantization. Here's what we learned."
-breakthrough finding

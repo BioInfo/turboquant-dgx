@@ -120,19 +120,3 @@ GPTQ/AWQ weight quantization + TurboQuant KV cache quantization together. A 72B 
 
 ### 6F. Production Deployment
 Kubernetes manifests, autoscaling based on request queue depth, SLO tracking (p99 latency, memory utilization), cost optimization.
-
----
-
-## Blog Series Plan
-
-| Post | Title | Phase | Status |
-|------|-------|-------|--------|
-| 1 | Running Qwen3-32B at 1M Tokens: TurboQuant on DGX Spark | 1-3 | Drafting |
-| 2 | Autonomous Quantization: What 200 Experiments Revealed | 4 | Planned |
-| 3 | LLM Agents as Kernel Engineers: AutoKernel on TurboQuant | 5 | Planned |
-| 4 | TurboQuant in Production: vLLM Integration | 6A | Planned |
-
-**Whitepaper**: "From ICLR Paper to Production in 48 Hours: Autonomous ML Systems"
-- Combines all phases into a single narrative
-- Positions as case study in agent-driven ML engineering
-- Target: NVIDIA blog + ArXiv supplement

@@ -127,6 +127,7 @@ async def chat_completions(request: ChatCompletionRequest):
         prompt_len = input_ids.shape[1]
 
         max_new = min(request.max_tokens or 2048, _config["max_new_tokens"])
+        temperature = 0.7 if request.temperature is None else request.temperature
 
         # Generate
         # Note: For Phase 1, we create a fresh cache per request.
@@ -135,9 +136,9 @@ async def chat_completions(request: ChatCompletionRequest):
 
         gen_kwargs = {
             "max_new_tokens": max_new,
-            "temperature": max(request.temperature or 0.7, 0.01),
+            "temperature": max(temperature, 0.01),
             "top_p": request.top_p or 0.95,
-            "do_sample": (request.temperature or 0.7) > 0.01,
+            "do_sample": temperature > 0.01,
             "past_key_values": cache,
             "use_cache": True,
         }
@@ -155,7 +156,7 @@ async def chat_completions(request: ChatCompletionRequest):
         completion_tokens = len(output_ids)
 
         return ChatCompletionResponse(
-            model=request.model,
+            model=_config["model_id"],
             choices=[
                 ChatCompletionChoice(
                     message=ChatMessage(role="assistant", content=response_text),
@@ -182,7 +183,7 @@ async def list_models():
     return ModelListResponse(
         data=[
             ModelInfo(
-                id="qwen3.5-122b-turboquant",
+                id=_config["model_id"],
                 context_window=131072,
             )
         ]

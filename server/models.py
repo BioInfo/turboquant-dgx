@@ -13,7 +13,7 @@ class ChatMessage(BaseModel):
 
 
 class ChatCompletionRequest(BaseModel):
-    model: str = "qwen3.5-122b-turboquant"
+    model: str = ""  # the server runs one model and ignores this
     messages: list[ChatMessage]
     max_tokens: Optional[int] = 2048
     temperature: Optional[float] = 0.7
@@ -40,7 +40,7 @@ class ChatCompletionResponse(BaseModel):
     id: str = Field(default_factory=lambda: f"chatcmpl-{uuid.uuid4().hex[:12]}")
     object: str = "chat.completion"
     created: int = Field(default_factory=lambda: int(time.time()))
-    model: str = "qwen3.5-122b-turboquant"
+    model: str
     choices: list[ChatCompletionChoice]
     usage: UsageInfo
 
