@@ -40,15 +40,22 @@ At 4-bit, packing K and V together achieves 3.88x measured compression on large 
 
 ### Triton Kernel Performance
 
-Autonomous agent optimized kernel through 51 iterations to achieve 8.4x speedup.
+Over 51 iterations, an autonomous agent made the kernel 9.1x faster at 4096 tokens than the kernel it started from (`autoresearch/kernel_results.tsv`):
 
-| Sequence Length | Baseline | V3 Optimized | Speedup | Correctness |
-|-----------------|----------|--------------|---------|-------------|
-| **256** | 0.424ms | 0.044ms | 9.6x | 0.999998 cosine |
-| **1024** | 0.758ms | 0.069ms | 11.0x | 0.999998 cosine |
-| **4096** | 4.022ms | 0.234ms | **8.4x** | 0.999998 cosine |
+| Sequence Length | Start | End | Speedup |
+|-----------------|-------|-----|---------|
+| **256** | 0.020ms | 0.015ms | 1.3x |
+| **1024** | 0.047ms | 0.016ms | 2.9x |
+| **4096** | 0.228ms | 0.025ms | **9.1x** |
 
-V3 kernel achieved 0.999998 cosine similarity vs PyTorch reference. Speedups larger at smaller sequences due to eliminated PyTorch dequantization overhead.
+A separate load test compared the Triton kernel with PyTorch (`results/GPU_LOAD_TEST_RESULTS.md`):
+
+| Sequence Length | PyTorch | Triton | Speedup |
+|-----------------|---------|--------|---------|
+| **1024** | 0.758ms | 0.069ms | 11.0x |
+| **4096** | 4.022ms | 0.254ms | 15.8x |
+
+V3 kernel achieved 0.999998 cosine similarity vs PyTorch reference.
 
 ### Dendrite Integration (Rust Inference Engine)
 
@@ -93,7 +100,7 @@ Key optimizations applied (in order):
 4. Cache eviction hints
 5. Stride pre-computation
 
-Result: 8.4x speedup at seq_k=4096 while maintaining 0.999998 cosine correctness.
+Result: 9.1x speedup at seq_k=4096 while maintaining 0.999998 cosine correctness.
 
 ### Test Coverage
 
@@ -177,7 +184,7 @@ All findings documented. One edge case (head_dim < 16) documented with validatio
 - Matches theoretical compression ratios
 
 ### Autonomous Agents
-- Found 8.4x kernel speedup in 15 minutes (50 systematic iterations)
+- Found 9.1x kernel speedup in about two hours (50 systematic iterations)
 - Discovered 113 experimental configurations autonomously
 - Zero manual hyperparameter tuning needed
 
@@ -246,7 +253,7 @@ Codebook optimized for Beta(63.5, 63.5) (paper assumption). Actual data distribu
 | **Mar 25** | **3: Model Loading + Demo** | Qwen3 adapter, Dendrite integration, 278 Rust tests |
 | **Mar 26** | **Bit-Packing** | 2x to 3.88x compression via simple packing |
 | **Mar 26** | **Autoresearch** | 113 experiments (bit widths, codebook iters, QJL, contexts) |
-| **Mar 26** | **AutoKernel** | 51 iterations, 8.4x speedup, 0.999998 correctness |
+| **Mar 26** | **AutoKernel** | 51 iterations, 9.1x speedup, 0.999998 correctness |
 | **Mar 26** | **Context Scaling Benchmarks** | GPU inference at 16 to 2048 context, throughput vs context |
 | **Mar 26** | **Summary & Documentation** | This document, audit reports |
 
@@ -260,7 +267,7 @@ Codebook optimized for Beta(63.5, 63.5) (paper assumption). Actual data distribu
 - Estimated effort: 2-3 hours autonomous search
 
 ### Phase 5: Kernel Optimization Round 2
-- Current: 8.4x speedup at seq_k=4096
+- Current: 9.1x speedup at seq_k=4096
 - Gaps: seq_k=256 still 2.4x slower than target, seq_q > 1 (prefill) untested
 - Next: Persistent kernels, warp specialization, tensor core tuning
 - Estimated effort: 3-5 hours autonomous optimization
@@ -284,7 +291,7 @@ Lloyd-Max codebook converges in <10 iterations. Tested 1000 iterations, zero imp
 At 4-bit (0.995 cosine), QJL correction adds no measurable benefit. Activated for 2-3 bit variants (0.941-0.983 range). Saves computation for 4-bit path.
 
 ### 4. Autonomous Agents Found Optimizations Faster Than Manual
-Grid-parallel kernel optimization (8.4x speedup) found in 15 minutes via 50 systematic iterations. Would take 2-3 hours of manual exploration.
+Grid-parallel kernel optimization (9.1x speedup) found in about two hours via 50 systematic iterations. Would take 2-3 days by hand.
 
 ### 5. Rust Type System Caught Architecture Issues
 Dendrite's PageFormat enum forced explicit reasoning about cache quantization strategy. HuggingFace's dynamic update() semantics obscured the same issues.
@@ -298,7 +305,7 @@ Dendrite's PageFormat enum forced explicit reasoning about cache quantization st
 | Component | Status | Blocker? | Notes |
 |-----------|--------|----------|-------|
 | **Algorithm (PolarQuant)** | Proven | No | Exact match to paper, 0.995 cosine |
-| **Triton Kernel** | Proven | No | 8.4x speedup, 0.999998 correctness |
+| **Triton Kernel** | Proven | No | 9.1x speedup, 0.999998 correctness |
 | **Bit-Packing** | Proven | No | 3.88x measured, matches theory |
 | **QJL Correction** | Proven | No | 9% error reduction at 2-bit |
 | **Dendrite Integration** | Proven | No | 278 tests passing, Qwen3-0.6B validated |

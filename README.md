@@ -10,7 +10,7 @@ It stores the cache in 2 to 4 bits per number, using PolarQuant (rotation + Lloy
 
 - **1,000 experiments** across Qwen3 (0.6B, 4B, 14B, 32B) and Mistral-7B
 - **3.88x smaller KV cache** at 4 bits with keys and values both quantized, and 0.995 cosine similarity on the quantized vectors
-- **8.4x faster Triton kernel** after an AI agent spent 51 iterations on it
+- **9.1x faster Triton kernel** at 4,096 tokens, after an AI agent spent 51 iterations on it
 - By calculation, Qwen3-32B has room for a **524K token context** on a 128GB GPU at 4 bits, keys and values both quantized. At FP16 the limit is 128K. I haven't run it at that length, and Qwen has only [validated the model up to 131K](https://huggingface.co/Qwen/Qwen3-32B).
 
 Small models lose quality at low bit widths. The [white paper](docs/whitepaper.md) has the results for each model size, and the raw numbers are in [results/benchmarks](results/benchmarks).

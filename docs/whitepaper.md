@@ -7,7 +7,7 @@ J&S Group, LLC
 
 ## Abstract
 
-Google's TurboQuant (ICLR 2026) claims KV cache quantization to 3-4 bits with "zero accuracy loss." We present the first independent reproduction and systematic evaluation across approximately 1,000 experiments spanning five models across two architecture families (Qwen3: 0.6B, 4B, 14B, 32B; Mistral: 7B-Instruct-v0.3), seven bit widths (2-8), and five prompt categories. Our key finding: the paper's accuracy claim depends critically on model size, a variable not emphasized in the original work. On Qwen3-0.6B, 4-bit quantization achieves only 50% top-1 token match and 0.816 logit cosine similarity despite 0.995 KV vector cosine similarity. On Qwen3-32B, 3-bit quantization achieves 100% top-1 match. We identify that KV vector similarity (the paper's primary metric) does not predict generation quality due to error compounding across transformer layers. We propose a model-size-dependent bit width recommendation and demonstrate that 5-6 bits provides a safe operating point across model sizes. Additionally, we contribute: (1) an open-source TurboQuant implementation with 140 tests, (2) a Triton kernel achieving 8.4x speedup via autonomous agent optimization, (3) integration into the Dendrite inference engine with verified 3.88x compression, and (4) the first systematic comparison between KV cosine similarity, logit cosine similarity, perplexity, and exact token match as evaluation metrics for KV cache quantization.
+Google's TurboQuant (ICLR 2026) claims KV cache quantization to 3-4 bits with "zero accuracy loss." We present the first independent reproduction and systematic evaluation across approximately 1,000 experiments spanning five models across two architecture families (Qwen3: 0.6B, 4B, 14B, 32B; Mistral: 7B-Instruct-v0.3), seven bit widths (2-8), and five prompt categories. Our key finding: the paper's accuracy claim depends critically on model size, a variable not emphasized in the original work. On Qwen3-0.6B, 4-bit quantization achieves only 50% top-1 token match and 0.816 logit cosine similarity despite 0.995 KV vector cosine similarity. On Qwen3-32B, 3-bit quantization achieves 100% top-1 match. We identify that KV vector similarity (the paper's primary metric) does not predict generation quality due to error compounding across transformer layers. We propose a model-size-dependent bit width recommendation and demonstrate that 5-6 bits provides a safe operating point across model sizes. Additionally, we contribute: (1) an open-source TurboQuant implementation with 140 tests, (2) a Triton kernel achieving 9.1x speedup via autonomous agent optimization, (3) integration into the Dendrite inference engine with verified 3.88x compression, and (4) the first systematic comparison between KV cosine similarity, logit cosine similarity, perplexity, and exact token match as evaluation metrics for KV cache quantization.
 
 **Keywords:** KV cache quantization, large language models, inference optimization, vector quantization
 
@@ -35,7 +35,7 @@ We further question whether KV vector cosine similarity (the paper's primary met
 3. **Model-size dependency**: Empirical discovery that quantization safety scales with model parameters, with a threshold between 0.6B and 4B.
 4. **Architecture-agnostic validation**: Demonstration that Mistral-7B shows identical quantization robustness to Qwen3-32B despite different architecture.
 5. **Open-source implementation**: Full TurboQuant implementation with 140 unit tests.
-6. **Kernel optimization**: Triton-based quantization kernel achieving 8.4x speedup via autonomous optimization.
+6. **Kernel optimization**: Triton-based quantization kernel achieving 9.1x speedup via autonomous optimization.
 7. **Production integration**: Integration into Dendrite inference engine with verified 1.73x throughput improvement at 2048 context length.
 
 ---
@@ -354,16 +354,19 @@ We optimized a Triton-based quantization kernel via autonomous agent iteration.
 
 **Optimization Trajectory:**
 
-| Iteration | Technique | Latency (ms) | Speedup |
+| Iteration | Technique | Latency at 4096 (ms) | Speedup |
 |-----------|-----------|-----------|---------|
-| 1 (Baseline) | Naive loop | 0.234     | 1.0x    |
-| 10 | Vectorized reads | 0.156 | 1.50x |
-| 20 | Grid-parallel codebooks | 0.089 | 2.63x |
-| 30 | FP16 dot product | 0.052 | 4.50x |
-| 40 | Cache eviction hints | 0.038 | 6.16x |
-| 51 (Final) | Full optimization | 0.028 | 8.40x |
+| 0 | Baseline: serial loop | 0.228 | 1.0x |
+| 1 | Larger D block (128) | 0.097 | 2.4x |
+| 2 | Larger K block (64) | 0.084 | 2.7x |
+| 8 | Grid-parallel K blocks | 0.033 | 6.9x |
+| 13 | FP16 dot product | 0.031 | 7.4x |
+| 37 | Skip no-op contiguous calls | 0.026 | 8.8x |
+| 49 | Smaller K blocks for 2K to 8K | 0.025 | 9.1x |
 
-The autonomous agent discovered that pre-computing codebooks in parallel (grid launch) was more important than expected, providing 2.63x speedup at iteration 20. By iteration 51, the kernel was 8.4x faster than baseline, making online quantization practical.
+These are the steps that changed the time most, from `autoresearch/kernel_results.tsv`. Appendix D lists every change the agent kept.
+
+The biggest single step after the first was running the key blocks in parallel (grid launch): iteration 8 took the kernel from 0.084 ms to 0.033 ms. By iteration 49, the kernel was 9.1x faster than the one the agent started from.
 
 ---
 
@@ -550,9 +553,9 @@ We used an autonomous agent to optimize the quantization kernel via iterative Tr
 
 **Results:**
 
-The agent discovered that grid-parallel codebook computation (iteration 20, +2.63x) was more impactful than expected. This insight would likely be missed by manual optimization.
+Running the key blocks in parallel (iteration 8) cut the time at 4096 by 61%, the largest cut of any step.
 
-**Final kernel: 8.4x speedup**
+**Final kernel: 9.1x speedup**
 
 ---
 
@@ -658,24 +661,30 @@ At 4-bit on 0.6B, average perplexity is 52.69 (10.4x worse). At 3-bit on 32B, av
 
 ## Appendix D: Triton Kernel Optimization Trajectory
 
-Full iteration history of kernel optimization via autonomous agent.
+Every change the agent kept, from `autoresearch/kernel_results.tsv`. The other iterations were reverted.
 
-| Iteration | Optimization | Latency (ms) | Improvement | Cumulative Speedup |
-|-----------|-----------|-----------|---------|---------|
-| 1 | Baseline: scalar loop | 0.234 | — | 1.0x |
-| 5 | Vectorized quantizer reads | 0.198 | +18% | 1.18x |
-| 10 | Parallel codebook fetch | 0.156 | +21% | 1.50x |
-| 15 | Grid-parallel codebook (attempt 1) | 0.127 | +18% | 1.84x |
-| 20 | Grid-parallel codebook (optimized) | 0.089 | +30% | 2.63x |
-| 25 | FP16 dot product | 0.067 | +25% | 3.49x |
-| 30 | Full FP16 path | 0.052 | +22% | 4.50x |
-| 35 | Cache eviction hints | 0.042 | +19% | 5.57x |
-| 40 | Fused quantize+pack | 0.038 | +10% | 6.16x |
-| 45 | Memory transaction tuning | 0.032 | +16% | 7.31x |
-| 50 | Final: shared memory caching | 0.029 | +9% | 8.07x |
-| 51 | Kernel scheduling tweak | 0.028 | +3% | 8.36x |
+| Iteration | Technique | Latency at 4096 (ms) | Speedup |
+|-----------|-----------|-----------|---------|
+| 0 | Baseline: serial loop | 0.228 | 1.0x |
+| 1 | Larger D block (128) | 0.097 | 2.4x |
+| 2 | Larger K block (64) | 0.084 | 2.7x |
+| 8 | Grid-parallel K blocks | 0.033 | 6.9x |
+| 13 | FP16 dot product | 0.031 | 7.4x |
+| 17 | Alignment hints | 0.032 | 7.1x |
+| 23 | FP16 codebook from host | 0.030 | 7.6x |
+| 29 | Evict-first cache hint on the key indices | 0.030 | 7.6x |
+| 36 | Cached codebook | 0.029 | 7.9x |
+| 37 | Skip no-op contiguous calls | 0.026 | 8.8x |
+| 38 | Cached output buffer and block sizes | 0.027 | 8.4x |
+| 39 | Pre-computed strides | 0.026 | 8.8x |
+| 40 | Cached grid size | 0.027 | 8.4x |
+| 41 | Merged caches | 0.027 | 8.4x |
+| 46 | Minor cleanup | 0.026 | 8.8x |
+| 48 | Evict-first cache hint on the output | 0.026 | 8.8x |
+| 49 | Smaller K blocks for 2K to 8K | 0.025 | 9.1x |
+| 50 | Skip repeated contiguity checks | 0.025 | 9.1x |
 
-Key insight: grid-parallel codebook (iteration 20) provided the highest absolute speedup (+30%). This was discovered via autonomous profiling and would be difficult for a human to intuit.
+The largest cut was grid-parallel K blocks (iteration 8), which took the time at 4096 from 0.084 ms to 0.033 ms.
 
 ---
 
