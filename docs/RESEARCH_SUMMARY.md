@@ -11,7 +11,7 @@
 
 On March 25, 2026, Google announced TurboQuant (ICLR 2026), a KV cache quantization algorithm that compresses transformer cache from 16 bits to 2-4 bits with near-zero accuracy loss. We built a complete implementation from scratch the same day and spent two days optimizing it with autonomous agents, integrating it into our Rust inference engine (Dendrite), and benchmarking it on GPU.
 
-Key result: Qwen3-32B can run at 1M token context on 128GB GB10 with TurboQuant 4-bit, where it OOMs at 262K with full precision. Compression scales from 1.9x at 4K context to 12x at 16K context as rotation matrix overhead amortizes.
+Key result: by calculation, Qwen3-32B has room for a 524K token context on a 128GB GB10 with TurboQuant 4-bit (keys and values), where full precision runs out of memory at 262K. It hasn't been run at that length. Compression scales from 1.9x at 4K context to 12x at 16K context as rotation matrix overhead amortizes.
 
 ---
 
@@ -110,16 +110,16 @@ Plus 3 parallel red-team audits per phase. All identified issues documented and 
 
 ## Qwen3-32B Projection (128GB DGX Spark)
 
-Model weights: 64GB FP16
+Calculated, not run. Model weights: 64GB FP16. Cache: 64 layers x 8 KV heads x head dimension 128 x 2 (keys and values) x 2 bytes = 262KB per token at FP16, divided by 3.88 at 4 bits.
 
 | Context | FP16 Fits? | FP16 KV Cache | TQ4 Total | TQ4 Fits? |
 |---------|-----------|---------------|-----------|-----------|
-| **131K** | Yes (85.5GB) | 21.5GB | 69.5GB | Yes |
-| **262K** | Yes (106.9GB) | 42.9GB | 75.1GB | Yes |
-| **524K** | No (149.9GB) | 85.9GB | **86.1GB** | **Yes** |
-| **1M** | No (235.8GB) | 171.8GB | 108.3GB | Yes |
+| **131K** | Yes (98.4GB) | 34.4GB | 72.9GB | Yes |
+| **262K** | No (132.7GB) | 68.7GB | 81.7GB | Yes |
+| **524K** | No (201.4GB) | 137.4GB | **99.4GB** | **Yes** |
+| **1M** | No (338.9GB) | 274.9GB | 134.8GB | No |
 
-TurboQuant 4-bit unlocks 524K+ context on models that OOM at 262K with full precision. At 1M context, model fits in 108GB total (memory for weights 64GB + cache 44GB) vs 236GB for full precision.
+TurboQuant 4-bit takes the limit from 131K to 524K, which is 4x the context on the same GPU. 1M doesn't fit: weights and cache come to about 135GB. Qwen has only [validated the model up to 131K tokens](https://huggingface.co/Qwen/Qwen3-32B).
 
 ---
 
@@ -302,7 +302,7 @@ Dendrite's PageFormat enum forced explicit reasoning about cache quantization st
 | **Bit-Packing** | Proven | No | 3.88x measured, matches theory |
 | **QJL Correction** | Proven | No | 9% error reduction at 2-bit |
 | **Dendrite Integration** | Proven | No | 278 tests passing, Qwen3-0.6B validated |
-| **Qwen3-32B Projection** | Calculated | No | Math verified, no numerical surprises |
+| **Qwen3-32B Projection** | Calculated | No | Not run at long context |
 | **Autonomous Agents** | Proven | No | 113 + 51 experiments, consistent methodology |
 
 ### Deployment Checklist

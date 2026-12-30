@@ -50,7 +50,7 @@ During autoregressive decoding, KV vectors are cached to avoid recomputation. Me
     Memory = 2 * L * H_kv * d * 2  bytes
 
 
-where L is the number of layers, H_kv is the number of KV heads, d is the head dimension, and 2 is for keys and values. For Qwen3-32B (64 layers, 8 KV heads, d=128), this amounts to 131 KB per token in float16. For a 1M token context, KV cache alone requires 131 GB.
+where L is the number of layers, H_kv is the number of KV heads, d is the head dimension, and 2 is for keys and values. For Qwen3-32B (64 layers, 8 KV heads, d=128), this amounts to 262 KB per token in float16. For a 1M token context, KV cache alone requires 275 GB.
 
 ### 2.2 Prior Work in KV Cache Quantization
 

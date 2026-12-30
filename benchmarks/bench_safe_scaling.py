@@ -31,7 +31,7 @@ MODEL_ID = "Qwen/Qwen3-0.6B"
 MODEL_CONFIGS = {
     "Qwen3-0.6B": {"layers": 28, "kv_heads": 2, "head_dim": 64, "vram_gb": 1.2},
     "Qwen3-4B": {"layers": 36, "kv_heads": 8, "head_dim": 128, "vram_gb": 8.0},
-    "Qwen3-32B": {"layers": 64, "kv_heads": 8, "head_dim": 80, "vram_gb": 64.0},
+    "Qwen3-32B": {"layers": 64, "kv_heads": 8, "head_dim": 128, "vram_gb": 64.0},
 }
 
 # Safe context lengths for 0.6B model (KV cache < 5GB even at 256K)

@@ -31,11 +31,11 @@ GEN_TOKENS = 10
 VRAM_BUDGET_GB = 120  # Leave 8GB headroom on 128GB GPU
 RAM_FLOOR_GB = 20  # Never let free RAM drop below this
 
-# Qwen3-32B: 64 layers, 8 KV heads, head_dim=80
-# KV per token = 2 * 64 * 8 * 80 * 2 bytes = 163,840 bytes = 0.16 MB
+# Qwen3-32B: 64 layers, 8 KV heads, head_dim=128
+# KV per token = 2 * 64 * 8 * 128 * 2 bytes = 262,144 bytes = 0.26 MB
 # With TurboQuant 4-bit: indices are uint8 (1 byte) + norms (4 bytes per vec)
-KV_BYTES_PER_TOKEN = 2 * 64 * 8 * 80 * 2  # FP16 baseline
-KV_BYTES_PER_TOKEN_TQ = 2 * 64 * 8 * 80 * 1 + 2 * 64 * 8 * 4  # uint8 + norms
+KV_BYTES_PER_TOKEN = 2 * 64 * 8 * 128 * 2  # FP16 baseline
+KV_BYTES_PER_TOKEN_TQ = 2 * 64 * 8 * 128 * 1 + 2 * 64 * 8 * 4  # uint8 + norms
 
 CONTEXT_LENGTHS = [1024, 4096, 16384, 32768, 65536, 131072, 262144, 524288]
 

@@ -17,7 +17,7 @@
 
 ### Phase 3: Model Demo (in progress)
 - Target: Qwen3-32B (dense, 64 layers, standard attention)
-- Demo: 512K context OOMs normally; TurboQuant enables 1M+ tokens
+- Demo: 262K context OOMs normally; by calculation, TurboQuant leaves room for 524K tokens
 - Server: FastAPI with OpenAI-compatible API
 
 ---
