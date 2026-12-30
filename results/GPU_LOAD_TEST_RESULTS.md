@@ -375,7 +375,7 @@ pytest tests/test_load.py::TestGPULoad::test_02_triton_kernel_scaling -v
 
 ## References
 
-- TurboQuant Paper: https://arxiv.org/abs/2406.02553 (ICLR 2026)
+- TurboQuant Paper: https://arxiv.org/abs/2504.19874 (ICLR 2026)
 - Phase 2 Implementation: `~/turboquant-dgx/turboquant/`
 - Test File: `~/turboquant-dgx/tests/test_load.py`
 - GB10 Documentation: NVIDIA DGX Spark specifications

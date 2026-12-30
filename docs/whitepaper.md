@@ -64,7 +64,7 @@ where L is the number of layers, H_kv is the number of KV heads, d is the head d
 
 ### 2.3 TurboQuant Algorithm
 
-TurboQuant (Chen et al., 2026) introduces two key innovations:
+TurboQuant (Zandieh et al., 2026) introduces two key innovations:
 
 **1. Polar Coordinate Rotation**: Transform KV vectors into polar coordinates via random orthogonal rotation. After rotation, coordinate magnitudes follow a Beta distribution with shape parameter (d-1)/2. This distribution is more favorable for quantization than the original isotropic Gaussian.
 
@@ -588,7 +588,7 @@ TurboQuant's algorithm is mathematically sound, and our reproduction confirms th
 
 ## References
 
-Chen, S., et al. (2026). TurboQuant: Online Vector Quantization with Near-optimal Distortion Rate. In Proceedings of the International Conference on Learning Representations (ICLR).
+Zandieh, A., Daliri, M., Hadian, M., and Mirrokni, V. (2026). TurboQuant: Online Vector Quantization with Near-optimal Distortion Rate. In Proceedings of the International Conference on Learning Representations (ICLR).
 
 Hooper, C., et al. (2024). KVQuant: Towards 10 Million Context Length LLM Inference with KV Cache Quantization. arXiv preprint arXiv:2401.18079.
 

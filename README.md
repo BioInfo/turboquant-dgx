@@ -89,9 +89,10 @@ If you use this code, please cite the original TurboQuant paper:
 
 ```bibtex
 @inproceedings{turboquant2026,
-  title={TurboQuant: Efficient KV Cache Quantization via PolarQuant and QJL},
-  author={Google Research},
+  title={TurboQuant: Online Vector Quantization with Near-optimal Distortion Rate},
+  author={Zandieh, Amir and Daliri, Majid and Hadian, Majid and Mirrokni, Vahab},
   booktitle={ICLR},
-  year={2026}
+  year={2026},
+  url={https://arxiv.org/abs/2504.19874}
 }
 ```
