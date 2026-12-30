@@ -15,7 +15,7 @@ Google's TurboQuant (ICLR 2026) claims KV cache quantization to 3-4 bits with "z
 
 ## 1. Introduction
 
-KV cache is the dominant memory bottleneck during LLM inference, consuming 2 * L * H_kv * d * 2 bytes per token in float16. For long-context applications, this becomes prohibitive. Google's recent TurboQuant paper (Chen et al., ICLR 2026) proposes a novel approach using polar coordinate rotation and Lloyd-Max quantization to achieve 3-4 bit compression with claimed "zero accuracy loss" on standard benchmarks.
+KV cache is the dominant memory bottleneck during LLM inference, consuming 2 * L * H_kv * d * 2 bytes per token in float16. For long-context applications, this becomes prohibitive. Google's recent TurboQuant paper (Zandieh et al., ICLR 2026) proposes a novel approach using polar coordinate rotation and Lloyd-Max quantization to achieve 3-4 bit compression with claimed "zero accuracy loss" on standard benchmarks.
 
 However, the paper's evaluation does not systematically examine how quantization safety varies with model size. Intuition suggests that larger models with more layers and heads might better absorb quantization noise. We test this hypothesis empirically and find it to be true, but the original paper does not highlight this dependency as a critical finding.
 
