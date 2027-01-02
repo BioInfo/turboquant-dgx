@@ -18,7 +18,7 @@ Usage:
 from typing import Any, Optional
 
 import torch
-from transformers.cache_utils import Cache, CacheLayerMixin
+from transformers.cache_utils import Cache, CacheLayerMixin, DynamicLayer
 
 from turboquant.packing import pack_indices, unpack_indices
 from turboquant.polarquant import PolarQuant
@@ -37,6 +37,7 @@ class TurboQuantLayer(CacheLayerMixin):
     """
 
     is_sliding = False
+    is_croppable = True
 
     def __init__(self, polarquant: PolarQuant, quantize_values: bool = False):
         self.polarquant = polarquant
@@ -170,6 +171,25 @@ class TurboQuantLayer(CacheLayerMixin):
         kv_offset = 0
         kv_length = self.get_seq_length() + _query_length(query_length)
         return kv_length, kv_offset
+
+    def crop(self, size: int) -> None:
+        """Drop unaccepted draft tokens without unpacking the retained prefix."""
+        if self._key_indices is None:
+            return
+
+        # Transformers changed from absolute lengths to relative removals.
+        # In particular, crop(0) can mean either clear or keep the whole cache.
+        layer = DynamicLayer()
+        layer.keys, layer.values = self._key_indices, self._key_norms
+        layer.is_initialized = True
+        layer.crop(size)
+        self._key_indices, self._key_norms = layer.keys, layer.values
+        keep = self.get_seq_length()
+        if self.quantize_values:
+            self._val_indices = self._val_indices[..., :keep, :]
+            self._val_norms = self._val_norms[..., :keep, :]
+        else:
+            self.values = self.values[..., :keep, :]
 
     def reorder_cache(self, beam_idx: torch.LongTensor) -> None:
         beam_idx = beam_idx.to(self.device or "cpu")
