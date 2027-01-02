@@ -159,18 +159,43 @@ class TestTurboQuantCache:
         assert cache.get_mask_sizes(3, 0) == (8, 0)
         assert cache.get_mask_sizes(torch.arange(3), 0) == (8, 0)
 
-    def test_generate_with_a_tiny_random_model(self):
+    @pytest.mark.parametrize("quantize_values", [False, True])
+    def test_crop_then_append(self, quantize_values):
+        cache = TurboQuantCache(num_bits=4, seed=7, quantize_values=quantize_values)
+        k, v = torch.randn(2, 1, 2, 6, 16, generator=torch.Generator().manual_seed(42))
+        keys, values = cache.update(k, v, layer_idx=0)
+
+        # Reject the last two draft tokens and append a different continuation.
+        cache.crop(-2)
+        assert cache.get_mask_sizes(1, 0) == (5, 0)
+        new_k, new_v = cache.update(k[:, :, :1], v[:, :, :1], layer_idx=0)
+        torch.testing.assert_close(new_k, keys[:, :, [0, 1, 2, 3, 0]])
+        torch.testing.assert_close(new_v, values[:, :, [0, 1, 2, 3, 0]])
+
+    def test_zero_crop_matches_installed_transformers(self):
+        from transformers import DynamicCache
+
+        cache, reference = TurboQuantCache(seed=7), DynamicCache()
+        k, v = torch.randn(2, 1, 2, 4, 16)
+        for target in (cache, reference):
+            target.update(k, v, layer_idx=0)
+            target.crop(0)
+        assert cache.get_seq_length() == reference.get_seq_length()
+
+    @pytest.mark.parametrize("lookup", [None, 2])
+    def test_generate_with_a_tiny_random_model(self, lookup):
         """model.generate() runs on CPU with the installed transformers."""
         from transformers import Qwen3Config, Qwen3ForCausalLM
 
         model = Qwen3ForCausalLM(Qwen3Config(
             vocab_size=64, hidden_size=32, intermediate_size=32, num_hidden_layers=2,
             num_attention_heads=2, num_key_value_heads=2, head_dim=16,
-            bos_token_id=None, eos_token_id=None, pad_token_id=0,
+            bos_token_id=None, eos_token_id=63, pad_token_id=0,
         )).eval()
         cache = TurboQuantCache(num_bits=4)
         out = model.generate(
-            torch.tensor([[1, 2, 3, 4]]), max_new_tokens=4,
+            torch.tensor([[1, 2, 1, 2]]), min_new_tokens=4, max_new_tokens=4,
+            prompt_lookup_num_tokens=lookup,
             past_key_values=cache, use_cache=True, do_sample=False,
         )
         assert out.shape == (1, 8)
